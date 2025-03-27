@@ -1,0 +1,9 @@
+Package: com.yan.anitime
+Name: Anitime
+Version: 0.0.1
+Architecture: iphoneos-arm
+Description: An awesome Orion tweak!
+Maintainer: yan
+Author: yan
+Section: Tweaks
+Depends: ${ORION}, firmware (>= 12.2)

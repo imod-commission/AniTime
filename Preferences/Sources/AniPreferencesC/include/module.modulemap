@@ -1,0 +1,4 @@
+module AniPreferencesC {
+    umbrella "."
+    export *
+}

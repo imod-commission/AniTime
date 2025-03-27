@@ -1,0 +1,16 @@
+import Foundation
+import Comet
+import libroot
+
+// MARK: - Internal
+
+final class PreferenceStorage: ObservableObject {
+    private static let registry: String = jbRootPath("/var/mobile/Library/Preferences/com.yan.ani.prefs.plist")
+
+    @Published(key: "enabled", registry: registry) var enabled = false
+    @Published(key: "clockSize", registry: registry) var clockSize = "normal"
+    @Published(key: "showSeconds", registry: registry) var showSeconds = false
+    @Published(key: "hideDate", registry: registry) var hideDate = false
+    @Published(key: "timeFormat", registry: registry) var timeFormat = 0
+    @Published(key: "style", registry: registry) var style = "animated"
+}
