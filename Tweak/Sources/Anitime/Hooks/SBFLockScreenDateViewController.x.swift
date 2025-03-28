@@ -1,5 +1,5 @@
 import Orion
-import AnitimeC
+import AniTimeC
 
 var globalAniTimeView: AniTimeView?
 

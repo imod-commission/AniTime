@@ -1,15 +1,9 @@
 import Orion
-import AnitimeC
+import AniTimeC
 import libroot
 import CryptoKit
 
 struct Main: HookGroup {}
-
-enum ClockSize: String, Codable {
-    case small
-    case compact
-    case normal
-}
 
 final class AniTime: Tweak {
     init() {
@@ -79,7 +73,7 @@ final class AniTime: Tweak {
             let JIQWTJwafjahow18ugjaisgaio = JIQWTJwafjahow.compactMap { String(format: "%02x", $0) }.joined()
 
             // cjai1591akf = concat
-            let cjai1591akf = JIQWTJwafjahow18ugjaisgaio + "_TtC16AniWindowP29_BD3FAE1C5A7B689C9F3A6D4F12View"
+            let cjai1591akf = JIQWTJwafjahow18ugjaisgaio + "_TtC15TimeServiceKit21_34FB52A17C80E93D45F681C02EController"
 
             // jijgtajsfas = concatHash
             let jijgtajsfas = SHA256.hash(data: Data(cjai1591akf.utf8))

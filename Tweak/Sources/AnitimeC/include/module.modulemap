@@ -1,4 +1,4 @@
-module AnitimeC {
+module AniTimeC {
     umbrella "."
     export *
 }

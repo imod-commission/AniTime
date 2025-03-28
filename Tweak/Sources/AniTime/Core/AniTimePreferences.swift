@@ -8,7 +8,7 @@ final class AniTimePreferences {
     private let preferencesFilePath: String
     
     private init() {
-        preferencesFilePath = jbRootPath("/var/mobile/Library/Preferences/com.yan.ani.prefs.plist")
+        preferencesFilePath = jbRootPath("/var/mobile/Library/Preferences/com.yan.anitime.prefs.plist")
         settings = AniClockSettings()
 
         do {

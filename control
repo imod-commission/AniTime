@@ -1,9 +1,9 @@
 Package: com.yan.anitime
-Name: Anitime
+Name: AniTime
 Version: 0.0.1
 Architecture: iphoneos-arm
-Description: An awesome Orion tweak!
+Description: Anime characters as your clock digits. Time has never looked this kawaii!
 Maintainer: yan
 Author: yan
 Section: Tweaks
-Depends: ${ORION}, firmware (>= 12.2)
+Depends: ${ORION}, firmware (>= 12.2), com.ginsu.comet

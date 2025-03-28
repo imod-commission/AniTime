@@ -5,11 +5,11 @@
 	<key>entry</key>
 	<dict>
 		<key>bundle</key>
-		<string>AniPreferences</string>
+		<string>AniTimePreferences</string>
 		<key>cell</key>
 		<string>PSLinkCell</string>
 		<key>detail</key>
-		<string>AniPreferences.RootListController</string>
+		<string>AniTimePreferences.RootListController</string>
 		<key>icon</key>
 		<string>icon.png</string>
 		<key>isController</key>

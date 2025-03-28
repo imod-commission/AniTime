@@ -1,5 +1,5 @@
 import Foundation
-import AnitimeC
+import AniTimeC
 
 func log(_ objs: Any...) {
     let string = objs.map { String(describing: $0) }.joined(separator: "; ")

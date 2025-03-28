@@ -1,5 +1,5 @@
 import Orion
-import AnitimeC
+import AniTimeC
 
 class SBLockScreenManagerHook: ClassHook<SBLockScreenManager> {
     typealias Group = Main

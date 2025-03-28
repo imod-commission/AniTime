@@ -5,9 +5,9 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>English</string>
 	<key>CFBundleExecutable</key>
-	<string>AniPreferences</string>
+	<string>AniTimePreferences</string>
 	<key>CFBundleIdentifier</key>
-	<string>com.yan.ani.prefs</string>
+	<string>com.yan.anitime.prefs</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundlePackageType</key>
@@ -19,6 +19,6 @@
 	<key>CFBundleVersion</key>
 	<string>1.0</string>
 	<key>NSPrincipalClass</key>
-	<string>AniPreferences.RootListController</string>
+	<string>AniTimePreferences.RootListController</string>
 </dict>
 </plist>

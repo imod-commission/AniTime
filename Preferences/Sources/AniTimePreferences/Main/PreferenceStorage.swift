@@ -5,9 +5,9 @@ import libroot
 // MARK: - Internal
 
 final class PreferenceStorage: ObservableObject {
-    private static let registry: String = jbRootPath("/var/mobile/Library/Preferences/com.yan.ani.prefs.plist")
+    private static let registry: String = jbRootPath("/var/mobile/Library/Preferences/com.yan.anitime.prefs.plist")
 
-    @Published(key: "enabled", registry: registry) var enabled = false
+    @Published(key: "enabled", registry: registry) var enabled = true
     @Published(key: "clockSize", registry: registry) var clockSize = "normal"
     @Published(key: "showSeconds", registry: registry) var showSeconds = false
     @Published(key: "hideDate", registry: registry) var hideDate = false

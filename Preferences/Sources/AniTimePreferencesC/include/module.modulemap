@@ -1,4 +1,4 @@
-module AniPreferencesC {
+module AniTimePreferencesC {
     umbrella "."
     export *
 }

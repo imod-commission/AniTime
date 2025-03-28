@@ -1,12 +1,15 @@
+ARCHS = arm64 arm64e
+TARGET := iphone:clang:latest:14.5
+
 include $(THEOS)/makefiles/common.mk
 
-BUNDLE_NAME = AniPreferences
+BUNDLE_NAME = AniTimePreferences
 
-AniPreferences_FRAMEWORKS = SwiftUI
-AniPreferences_FILES = $(shell find Sources/AniPreferences -name '*.swift') $(shell find Sources/AniPreferencesC -name '*.m' -o -name '*.c' -o -name '*.mm' -o -name '*.cpp')
-AniPreferences_SWIFTFLAGS = -ISources/AniPreferencesC/include
-AniPreferences_INSTALL_PATH = /Library/PreferenceBundles
-AniPreferences_CFLAGS = -fobjc-arc
+AniTimePreferences_FRAMEWORKS = SwiftUI
+AniTimePreferences_FILES = $(shell find Sources/AniTimePreferences -name '*.swift') $(shell find Sources/AniTimePreferencesC -name '*.m' -o -name '*.c' -o -name '*.mm' -o -name '*.cpp')
+AniTimePreferences_SWIFTFLAGS = -ISources/AniTimePreferencesC/include
+AniTimePreferences_INSTALL_PATH = /Library/PreferenceBundles
+AniTimePreferences_CFLAGS = -fobjc-arc
 
 include $(THEOS_MAKE_PATH)/bundle.mk
 

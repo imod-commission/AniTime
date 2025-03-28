@@ -1,10 +1,16 @@
 import UIKit
 import libroot
 
-// Simple GIF cache
+enum ClockSize: String, Codable {
+    case small
+    case compact
+    case normal
+}
+
 private final class GIFCache {
     static let shared = GIFCache()
     var images: [String: [UIImage]] = [:]
+    var staticImages: [String: UIImage] = [:]
     private var basePathString = "/Library/Application Support/AniTime.bundle/"
 
     var path: String {
@@ -15,27 +21,47 @@ private final class GIFCache {
     
     func loadGIFs(completion: (() -> Void)? = nil) {
         // Load images only once
-        guard images.isEmpty else { completion?(); return }
+        guard images.isEmpty && staticImages.isEmpty else { completion?(); return }
         
         DispatchQueue.global(qos: .utility).async { [weak self] in
             guard let self = self else { return }
+            let style = AniTimePreferences.shared.settings.style
             
             for char in "0123456789:" {
                 let fileName = (char == ":") ? "colon.gif" : "\(char).gif"
                 let gifPath = "\(self.path)/\(fileName)"
                 
-                if let gifData = try? Data(contentsOf: URL(fileURLWithPath: gifPath)),
-                   let source = CGImageSourceCreateWithData(gifData as CFData, nil) {
-                    var frames = [UIImage]()
-                    let count = CGImageSourceGetCount(source)
-                    
-                    for i in 0..<count {
-                        if let cgImage = CGImageSourceCreateImageAtIndex(source, i, nil) {
-                            frames.append(UIImage(cgImage: cgImage))
+                if style == "animated" {
+                    // Load animated GIFs
+                    if let gifData = try? Data(contentsOf: URL(fileURLWithPath: gifPath)),
+                       let source = CGImageSourceCreateWithData(gifData as CFData, nil) {
+                        var frames = [UIImage]()
+                        let count = CGImageSourceGetCount(source)
+                        
+                        for i in 0..<count {
+                            if let cgImage = CGImageSourceCreateImageAtIndex(source, i, nil) {
+                                frames.append(UIImage(cgImage: cgImage))
+                            }
+                        }
+                        
+                        if !frames.isEmpty {
+                            self.images[fileName] = frames
                         }
                     }
+                } else {
+                    // Load static images (either PNG or first frame of GIF)
+                    // Try PNG first
+                    let staticName = (char == ":") ? "colon.png" : "\(char).png"
+                    let staticPath = "\(self.path)/\(staticName)"
                     
-                    self.images[fileName] = frames
+                    if let image = UIImage(contentsOfFile: staticPath) {
+                        self.staticImages[fileName] = image
+                    } else if let gifData = try? Data(contentsOf: URL(fileURLWithPath: gifPath)),
+                              let source = CGImageSourceCreateWithData(gifData as CFData, nil),
+                              let cgImage = CGImageSourceCreateImageAtIndex(source, 0, nil) {
+                        // Fall back to first frame of GIF
+                        self.staticImages[fileName] = UIImage(cgImage: cgImage)
+                    }
                 }
             }
             
@@ -164,11 +190,25 @@ class AniTimeView: UIView {
         // Only update if digit changed
         if currentDigits[index] != char {
             let fileName = (char == ":") ? "colon.gif" : "\(char).gif"
-            if let gifImages = GIFCache.shared.images[fileName] {
-                imageViews[index].animationImages = gifImages
-                imageViews[index].animationDuration = 1.0
-                imageViews[index].startAnimating()
-                currentDigits[index] = char
+            let style = AniTimePreferences.shared.settings.style
+            
+            if style == "animated" {
+                // Animated GIF handling
+                if let gifImages = GIFCache.shared.images[fileName] {
+                    imageViews[index].image = nil
+                    imageViews[index].animationImages = gifImages
+                    imageViews[index].animationDuration = 1.0
+                    imageViews[index].startAnimating()
+                    currentDigits[index] = char
+                }
+            } else {
+                // Static image handling
+                if let staticImage = GIFCache.shared.staticImages[fileName] {
+                    imageViews[index].animationImages = nil
+                    imageViews[index].stopAnimating()
+                    imageViews[index].image = staticImage
+                    currentDigits[index] = char
+                }
             }
         }
     }
@@ -176,18 +216,16 @@ class AniTimeView: UIView {
     // MARK: - Timer Management
     func startTimer() {
         stopTimer()
-        log("Starting timer")
         timer = Timer.scheduledTimer(timeInterval: 1.0, target: self, selector: #selector(updateClock), userInfo: nil, repeats: true)
         RunLoop.main.add(timer!, forMode: .common)
     }
     
-    func stopTimer() {
-        log("Stopping timer")
+    func stopTimer(function: String = #function) {
         timer?.invalidate()
         timer = nil
     }
     
-    func resumeTimer() {
+    func resumeTimer(function: String = #function) {
         startTimer()
         updateClock()
     }

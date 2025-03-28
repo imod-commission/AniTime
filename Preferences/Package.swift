@@ -65,23 +65,23 @@ let swiftFlags: [String] = libFlags + [
 ]
 
 let package = Package(
-    name: "AniPreferences",
+    name: "AniTimePreferences",
     platforms: [.iOS("14.0")],
     products: [
         .library(
-            name: "AniPreferences",
-            targets: ["AniPreferences"]
+            name: "AniTimePreferences",
+            targets: ["AniTimePreferences"]
         ),
     ],
     targets: [
         .target(
-            name: "AniPreferencesC",
+            name: "AniTimePreferencesC",
             cSettings: [.unsafeFlags(cFlags)],
             cxxSettings: [.unsafeFlags(cxxFlags)]
         ),
         .target(
-            name: "AniPreferences",
-            dependencies: ["AniPreferencesC"],
+            name: "AniTimePreferences",
+            dependencies: ["AniTimePreferencesC"],
             swiftSettings: [.unsafeFlags(swiftFlags)]
         ),
     ]
