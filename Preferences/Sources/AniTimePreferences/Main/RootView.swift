@@ -9,6 +9,8 @@ struct RootView: View {
     @State private var togglesNeedingRespring: Set<String> = []
     @State private var initialValues: [String: Any] = [:]
 
+    @State private var isExpanded: Bool = false
+
     @Environment(\.colorScheme) var colorScheme
     
     var body: some View {
@@ -18,6 +20,12 @@ struct RootView: View {
                 generalSection
                 customizationSection
                 timeFormatSection
+                emptySection(height: 20.0)
+                if isExpanded {
+                    creditSection
+                    tweakSection
+                }
+                moreButton
             }.disabled(!bUUCZpvkTB())
         }.onAppear {
             storeInitialValues()
@@ -92,6 +100,40 @@ struct RootView: View {
             }.onChange(of: preferenceStorage.timeFormat) { _ in
                 handleToggleChange(toggleName: "timeFormat")
             }.pickerStyle(SegmentedPickerStyle())
+        }
+    }
+
+    private func emptySection(height: CGFloat) -> some View {
+        Section {
+            EmptyView()
+                .frame(height: height)
+        }
+    }
+
+    private var moreButton: some View {
+        Section {
+            Button(action: {
+                withAnimation {
+                    isExpanded.toggle()
+                }
+            }) {
+                Text(isExpanded ? "Collapse" : "Credits & More")
+                    .foregroundColor(.blue)
+            }
+        }
+    }
+
+    private var creditSection: some View {
+        Section {
+            CreditCell(imagePath: jbRootPath("/Library/PreferenceBundles/StellaPreferences.bundle/yan.png"), username: "yandevelop", description: "@yandevelop")
+        }
+    }
+
+    private var tweakSection: some View {
+        Section(header: Text("My other Tweaks")) {
+            LinkCell(iconPath: jbRootPath("/Library/PreferenceBundles/AniTimePreferences.bundle/tweaks/bloom@3x.png"), title: "Bloom", subtitle: "Animate your notifications with style", url: "sileo://package/com.yan.bloom", fallbackUrl: "https://havoc.app/package/bloom")
+            LinkCell(iconPath: jbRootPath("/Library/PreferenceBundles/AniTimePreferences.bundle/tweaks/stella@3x.png"), title: "Stella", subtitle: "Add a wintry snow view to your device", url: "sileo://package/com.yan.stella", fallbackUrl: "https://havoc.app/package/stella")
+            LinkCell(iconPath: jbRootPath("/Library/PreferenceBundles/AniTimePreferences.bundle/tweaks/fiona@3x.png"), title: "Fiona", subtitle: "Make your tab bar float", url: "sileo://package/com.yan.fiona", fallbackUrl: "https://havoc.app/package/fiona")
         }
     }
 

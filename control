@@ -2,7 +2,7 @@ Package: com.yan.anitime
 Name: AniTime
 Version: 1.0
 Architecture: iphoneos-arm
-Description: Anime characters as your clock digits. Time has never looked this kawaii!
+Description: Anime characters as your clock digits.
 Maintainer: yan
 Author: yan
 Section: Tweaks

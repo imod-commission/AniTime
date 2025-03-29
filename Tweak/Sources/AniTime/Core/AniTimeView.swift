@@ -168,8 +168,6 @@ class AniTimeView: UIView {
         } else {
             dateFormatter.dateFormat = settings.showSeconds ? "h:mm" : "h:mm"
         }
-
-        log("Current time string: \(dateFormatter.string(from: Date()))")
         
         return dateFormatter.string(from: Date())
     }
@@ -189,7 +187,6 @@ class AniTimeView: UIView {
         
         // Always update the image
         let fileName = (char == ":") ? "colon.gif" : "\(char).gif"
-        log("Character at \(index): '\(char)' - Loading file: \(fileName)")
         
         // Reset image state completely
         imageViews[index].image = nil
@@ -203,9 +200,7 @@ class AniTimeView: UIView {
                 imageViews[index].animationDuration = 1.0
                 imageViews[index].startAnimating()
                 currentDigits[index] = char
-                log("Set animated image for '\(char)' with \(gifImages.count) frames")
             } else {
-                log("⚠️ Failed to load GIF for '\(char)'")
                 // Explicitly try to load the specific file again
                 GIFCache.shared.loadSingleGIF(fileName: fileName) { [weak self] success in
                     if success, let gifImages = GIFCache.shared.images[fileName] {
@@ -213,12 +208,10 @@ class AniTimeView: UIView {
                         self?.imageViews[index].animationDuration = 1.0
                         self?.imageViews[index].startAnimating()
                         self?.currentDigits[index] = char
-                        log("Recovered animated image for '\(char)'")
                     } else {
                         // Fallback
                         if let firstImage = GIFCache.shared.images.values.first?.first {
                             self?.imageViews[index].image = firstImage
-                            log("Using fallback image for '\(char)'")
                         }
                     }
                 }
@@ -228,20 +221,16 @@ class AniTimeView: UIView {
             if let staticImage = GIFCache.shared.staticImages[fileName] {
                 imageViews[index].image = staticImage
                 currentDigits[index] = char
-                log("Set static image for '\(char)'")
             } else {
-                log("⚠️ Failed to load static image for '\(char)'")
                 // Explicitly try to load the specific file again
                 GIFCache.shared.loadSingleStaticImage(fileName: fileName) { [weak self] success in
                     if success, let staticImage = GIFCache.shared.staticImages[fileName] {
                         self?.imageViews[index].image = staticImage
                         self?.currentDigits[index] = char
-                        log("Recovered static image for '\(char)'")
                     } else {
                         // Fallback
                         if let anyImage = GIFCache.shared.staticImages.values.first {
                             self?.imageViews[index].image = anyImage
-                            log("Using fallback static image for '\(char)'")
                         }
                     }
                 }

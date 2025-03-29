@@ -19,7 +19,7 @@ final class AniTime: Tweak {
 
             if let year = components.year, let month = components.month, let day = components.day {
                 if year > 2025 || (year == 2025 && month > 4) || (year == 2025 && month == 4 && day > 1) {
-                    log("AniClock disabled")
+                    log("AniClock disabled, time ran out!")
                     return
                 }
             }
