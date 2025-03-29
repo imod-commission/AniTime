@@ -7,6 +7,7 @@ struct RootView: View {
 
     @StateObject private var preferenceStorage = PreferenceStorage()
     @State private var togglesNeedingRespring: Set<String> = []
+    @State private var initialValues: [String: Any] = [:]
 
     @Environment(\.colorScheme) var colorScheme
     
@@ -18,6 +19,8 @@ struct RootView: View {
                 customizationSection
                 timeFormatSection
             }.disabled(!bUUCZpvkTB())
+        }.onAppear {
+            storeInitialValues()
         }
     }
 
@@ -71,8 +74,11 @@ struct RootView: View {
             Toggle("Show seconds", isOn: $preferenceStorage.showSeconds).onChange(of: preferenceStorage.showSeconds) { _ in
                 handleToggleChange(toggleName: "showSeconds")
             }
-            Toggle("Hide date", isOn: $preferenceStorage.hideDate).onChange(of: preferenceStorage.hideDate) { _ in
-                handleToggleChange(toggleName: "hideDate")
+            // only iOS 16+
+            if #available(iOS 16.0, *) {
+                Toggle("Hide date", isOn: $preferenceStorage.hideDate).onChange(of: preferenceStorage.hideDate) { _ in
+                    handleToggleChange(toggleName: "hideDate")
+                }
             }
         }
     }
@@ -86,44 +92,59 @@ struct RootView: View {
             }.onChange(of: preferenceStorage.timeFormat) { _ in
                 handleToggleChange(toggleName: "timeFormat")
             }.pickerStyle(SegmentedPickerStyle())
-            
-            if preferenceStorage.timeFormat == 0 {
-                HStack {
-                    Text("Current system format:")
-                    Spacer()
-                    Text(isSystem24Hour ? "24-hour" : "12-hour")
-                        .foregroundColor(.secondary)
-                }
-            }
         }
     }
-    
-    // Helper to check current system time format
-    private var isSystem24Hour: Bool {
-        let formatter = DateFormatter()
-        formatter.locale = Locale.current
-        formatter.dateStyle = .none
-        formatter.timeStyle = .short
-        
-        let testDate = Calendar.current.date(bySettingHour: 12, minute: 0, second: 0, of: Date())!
-        let timeString = formatter.string(from: testDate)
-        
-        return !(timeString.contains("AM") || timeString.contains("PM"))
+
+    private func storeInitialValues() {
+        initialValues["clockSize"] = preferenceStorage.clockSize
+        initialValues["style"] = preferenceStorage.style
+        initialValues["timeFormat"] = preferenceStorage.timeFormat
     }
 
     @inline(__always) private func handleToggleChange(toggleName: String) {
         let wasEmpty = togglesNeedingRespring.isEmpty
-
-        if togglesNeedingRespring.contains(toggleName) {
-            togglesNeedingRespring.remove(toggleName)
-        } else {
-            togglesNeedingRespring.insert(toggleName)
+        
+        // Handle pickers differently than binary toggles
+        switch toggleName {
+        case "clockSize", "style", "timeFormat":
+            // For pickers: Compare with initial value
+            let currentValue = getValue(for: toggleName)
+            let initialValue = initialValues[toggleName]
+            
+            if currentValue != initialValue as? AnyHashable {
+                // Value changed from initial - add to set
+                togglesNeedingRespring.insert(toggleName)
+            } else {
+                // Value back to initial - remove from set
+                togglesNeedingRespring.remove(toggleName)
+            }
+            
+        default:
+            // For binary toggles: Toggle presence in set (original behavior)
+            if togglesNeedingRespring.contains(toggleName) {
+                togglesNeedingRespring.remove(toggleName)
+            } else {
+                togglesNeedingRespring.insert(toggleName)
+            }
         }
-
+        
         let isEmpty = togglesNeedingRespring.isEmpty
-
+        
         if wasEmpty != isEmpty {
             onToggle?()
+        }
+    }
+
+    private func getValue(for key: String) -> AnyHashable? {
+        switch key {
+        case "clockSize":
+            return preferenceStorage.clockSize as AnyHashable
+        case "style":
+            return preferenceStorage.style as AnyHashable
+        case "timeFormat":
+            return preferenceStorage.timeFormat as AnyHashable
+        default:
+            return nil
         }
     }
 

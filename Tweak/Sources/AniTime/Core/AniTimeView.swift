@@ -7,74 +7,20 @@ enum ClockSize: String, Codable {
     case normal
 }
 
-private final class GIFCache {
-    static let shared = GIFCache()
-    var images: [String: [UIImage]] = [:]
-    var staticImages: [String: UIImage] = [:]
-    private var basePathString = "/Library/Application Support/AniTime.bundle/"
-
-    var path: String {
-        let style = AniTimePreferences.shared.settings.style
-        let stylePath = "\(basePathString)\(style)/"
-        return jbRootPath(stylePath)
-    }
-    
-    func loadGIFs(completion: (() -> Void)? = nil) {
-        // Load images only once
-        guard images.isEmpty && staticImages.isEmpty else { completion?(); return }
-        
-        DispatchQueue.global(qos: .utility).async { [weak self] in
-            guard let self = self else { return }
-            let style = AniTimePreferences.shared.settings.style
-            
-            for char in "0123456789:" {
-                let fileName = (char == ":") ? "colon.gif" : "\(char).gif"
-                let gifPath = "\(self.path)/\(fileName)"
-                
-                if style == "animated" {
-                    // Load animated GIFs
-                    if let gifData = try? Data(contentsOf: URL(fileURLWithPath: gifPath)),
-                       let source = CGImageSourceCreateWithData(gifData as CFData, nil) {
-                        var frames = [UIImage]()
-                        let count = CGImageSourceGetCount(source)
-                        
-                        for i in 0..<count {
-                            if let cgImage = CGImageSourceCreateImageAtIndex(source, i, nil) {
-                                frames.append(UIImage(cgImage: cgImage))
-                            }
-                        }
-                        
-                        if !frames.isEmpty {
-                            self.images[fileName] = frames
-                        }
-                    }
-                } else {
-                    // Load static images (either PNG or first frame of GIF)
-                    // Try PNG first
-                    let staticName = (char == ":") ? "colon.png" : "\(char).png"
-                    let staticPath = "\(self.path)/\(staticName)"
-                    
-                    if let image = UIImage(contentsOfFile: staticPath) {
-                        self.staticImages[fileName] = image
-                    } else if let gifData = try? Data(contentsOf: URL(fileURLWithPath: gifPath)),
-                              let source = CGImageSourceCreateWithData(gifData as CFData, nil),
-                              let cgImage = CGImageSourceCreateImageAtIndex(source, 0, nil) {
-                        // Fall back to first frame of GIF
-                        self.staticImages[fileName] = UIImage(cgImage: cgImage)
-                    }
-                }
-            }
-            
-            DispatchQueue.main.async { completion?() }
-        }
-    }
-}
-
 class AniTimeView: UIView {
     private var timer: Timer?
     private var imageViews: [UIImageView] = []
     private var previousTimeString: String?
     private var containerView: UIView?
+    private let style = AniTimePreferences.shared.settings.style
+    
+    // Constants for sizing
+    private let colonWidthRatio: CGFloat = 0.4 // Colon width relative to digit width
+    private let sizeScaleFactors: [ClockSize: CGFloat] = [
+        .normal: 1.0,
+        .compact: 0.85,
+        .small: 0.7
+    ]
     
     // Reuse one formatter
     private lazy var dateFormatter = DateFormatter()
@@ -92,19 +38,15 @@ class AniTimeView: UIView {
     
     private func setup() {
         backgroundColor = .clear
-        
-        // Load GIFs once
         GIFCache.shared.loadGIFs { [weak self] in
             self?.updateClock()
         }
-        
         startTimer()
     }
     
     @objc private func updateClock() {
         let timeString = getCurrentTimeString()
         
-        // First run or format changed
         if containerView == nil || previousTimeString?.count != timeString.count {
             rebuildClockView(for: timeString)
         } else if let previousTimeString = previousTimeString {
@@ -127,34 +69,82 @@ class AniTimeView: UIView {
         containerView?.removeFromSuperview()
         imageViews.removeAll()
         
-        // Calculate sizes
+        // Get the scale factor based on the selected size
         let clockSize = AniTimePreferences.shared.settings.clockSize
-        let baseWidth = frame.width / CGFloat(timeString.count)
-        let scaleFactor: CGFloat = timeString.count > 5 ? 
-            (clockSize == .small ? 0.6 : clockSize == .compact ? 0.8 : 0.95) :
-            (clockSize == .small ? 0.4 : clockSize == .compact ? 0.5 : 0.7)
+        let scaleFactor = sizeScaleFactors[clockSize] ?? 1.0
         
-        let digitWidth = baseWidth * scaleFactor
-        let colonWidth = digitWidth * 0.4
-        let imageHeight = frame.height
+        // Calculate the content area dimensions
+        let contentWidth = frame.width * scaleFactor
+        let contentHeight = frame.height * scaleFactor
         
-        // Calculate total width
-        var totalWidth: CGFloat = 0
-        for char in timeString {
-            totalWidth += (char == ":") ? colonWidth : digitWidth
+        // Spacing factor to make characters much closer together (0.7 = 30% tighter)
+        let spacingFactor: CGFloat = 0.7
+        
+        // Additional negative spacing between colon and digits (in points)
+        let colonNegativeOverlap: CGFloat = -3.0
+        
+        // Vertical padding (8px on top and bottom)
+        let verticalPadding: CGFloat = 4.0
+        let adjustedHeight = contentHeight - (verticalPadding * 2)
+        
+        // Count the number of digits and colons
+        let colonCount = timeString.filter { $0 == ":" }.count
+        let digitCount = timeString.count - colonCount
+        
+        // Calculate effective total units (each colon counts as colonWidthRatio of a digit)
+        let totalUnits = CGFloat(digitCount) + CGFloat(colonCount) * colonWidthRatio
+        
+        // Calculate the width of a single digit with tighter spacing
+        let digitWidth = (contentWidth / totalUnits) * spacingFactor
+        let colonWidth = digitWidth * colonWidthRatio
+        
+        // Calculate total width after applying spacing factor and colon overlap
+        var actualTotalWidth: CGFloat = 0
+        for (i, char) in timeString.enumerated() {
+            if char == ":" {
+                actualTotalWidth += colonWidth
+                // Add negative space for colon overlap (unless it's the last character)
+                if i < timeString.count - 1 {
+                    actualTotalWidth += colonNegativeOverlap
+                }
+            } else if i > 0 && timeString[timeString.index(timeString.startIndex, offsetBy: i-1)] == ":" {
+                // Character after colon gets the same negative adjustment
+                actualTotalWidth += digitWidth + colonNegativeOverlap
+            } else {
+                actualTotalWidth += digitWidth
+            }
         }
         
-        // Create new container
-        containerView = UIView(frame: CGRect(x: 0, y: 0, width: totalWidth, height: imageHeight))
+        // Create the container view
+        containerView = UIView(frame: CGRect(
+            x: (frame.width - actualTotalWidth) / 2,
+            y: (frame.height - contentHeight) / 2,
+            width: actualTotalWidth,
+            height: contentHeight
+        ))
         containerView?.backgroundColor = .clear
-        containerView?.center = CGPoint(x: frame.width / 2, y: frame.height / 2)
         addSubview(containerView!)
         
-        // Create image views
+        // Create image views for each character
         var xOffset: CGFloat = 0
+        var previousWasColon = false
+        
         for char in timeString {
             let width = (char == ":") ? colonWidth : digitWidth
-            let imageView = UIImageView(frame: CGRect(x: xOffset, y: 0, width: width, height: imageHeight))
+            
+            // Apply negative spacing for colons and characters after colons
+            if previousWasColon || char == ":" {
+                xOffset += colonNegativeOverlap
+            }
+            
+            // Apply increased vertical padding
+            let imageView = UIImageView(frame: CGRect(
+                x: xOffset,
+                y: verticalPadding,
+                width: width,
+                height: adjustedHeight
+            ))
+            
             imageView.contentMode = .scaleAspectFit
             containerView?.addSubview(imageView)
             imageViews.append(imageView)
@@ -163,51 +153,97 @@ class AniTimeView: UIView {
             updateImageView(at: imageViews.count - 1, with: char)
             
             xOffset += width
+            previousWasColon = (char == ":")
         }
     }
     
     private func getCurrentTimeString() -> String {
         let settings = AniTimePreferences.shared.settings
         
+        dateFormatter.locale = Locale(identifier: "en_US_POSIX")
+        
         // Configure formatter based on settings
-        dateFormatter.dateFormat = settings.shouldUse24HourFormat ?
-            (settings.showSeconds ? "HH:mm:ss" : "HH:mm") :
-            (settings.showSeconds ? "h:mm:ss" : "h:mm")
+        if settings.shouldUse24HourFormat {
+            dateFormatter.dateFormat = settings.showSeconds ? "HH:mm:ss" : "HH:mm"
+        } else {
+            dateFormatter.dateFormat = settings.showSeconds ? "h:mm" : "h:mm"
+        }
+
+        log("Current time string: \(dateFormatter.string(from: Date()))")
         
         return dateFormatter.string(from: Date())
     }
     
     private var currentDigits: [Character] = []
-
+    
     private func updateImageView(at index: Int, with char: Character) {
-        guard index < imageViews.count else { return }
+        guard index < imageViews.count else {
+            log("Error: Index \(index) out of bounds")
+            return
+        }
         
         // Ensure our tracking array is large enough
         while currentDigits.count <= index {
-            currentDigits.append(" ") // Space as placeholder
+            currentDigits.append(" ")
         }
         
-        // Only update if digit changed
-        if currentDigits[index] != char {
-            let fileName = (char == ":") ? "colon.gif" : "\(char).gif"
-            let style = AniTimePreferences.shared.settings.style
-            
-            if style == "animated" {
-                // Animated GIF handling
-                if let gifImages = GIFCache.shared.images[fileName] {
-                    imageViews[index].image = nil
-                    imageViews[index].animationImages = gifImages
-                    imageViews[index].animationDuration = 1.0
-                    imageViews[index].startAnimating()
-                    currentDigits[index] = char
-                }
+        // Always update the image
+        let fileName = (char == ":") ? "colon.gif" : "\(char).gif"
+        log("Character at \(index): '\(char)' - Loading file: \(fileName)")
+        
+        // Reset image state completely
+        imageViews[index].image = nil
+        imageViews[index].animationImages = nil
+        imageViews[index].stopAnimating()
+        
+        if style == "animated" {
+            // Animated GIF handling
+            if let gifImages = GIFCache.shared.images[fileName] {
+                imageViews[index].animationImages = gifImages
+                imageViews[index].animationDuration = 1.0
+                imageViews[index].startAnimating()
+                currentDigits[index] = char
+                log("Set animated image for '\(char)' with \(gifImages.count) frames")
             } else {
-                // Static image handling
-                if let staticImage = GIFCache.shared.staticImages[fileName] {
-                    imageViews[index].animationImages = nil
-                    imageViews[index].stopAnimating()
-                    imageViews[index].image = staticImage
-                    currentDigits[index] = char
+                log("⚠️ Failed to load GIF for '\(char)'")
+                // Explicitly try to load the specific file again
+                GIFCache.shared.loadSingleGIF(fileName: fileName) { [weak self] success in
+                    if success, let gifImages = GIFCache.shared.images[fileName] {
+                        self?.imageViews[index].animationImages = gifImages
+                        self?.imageViews[index].animationDuration = 1.0
+                        self?.imageViews[index].startAnimating()
+                        self?.currentDigits[index] = char
+                        log("Recovered animated image for '\(char)'")
+                    } else {
+                        // Fallback
+                        if let firstImage = GIFCache.shared.images.values.first?.first {
+                            self?.imageViews[index].image = firstImage
+                            log("Using fallback image for '\(char)'")
+                        }
+                    }
+                }
+            }
+        } else {
+            // Static image handling
+            if let staticImage = GIFCache.shared.staticImages[fileName] {
+                imageViews[index].image = staticImage
+                currentDigits[index] = char
+                log("Set static image for '\(char)'")
+            } else {
+                log("⚠️ Failed to load static image for '\(char)'")
+                // Explicitly try to load the specific file again
+                GIFCache.shared.loadSingleStaticImage(fileName: fileName) { [weak self] success in
+                    if success, let staticImage = GIFCache.shared.staticImages[fileName] {
+                        self?.imageViews[index].image = staticImage
+                        self?.currentDigits[index] = char
+                        log("Recovered static image for '\(char)'")
+                    } else {
+                        // Fallback
+                        if let anyImage = GIFCache.shared.staticImages.values.first {
+                            self?.imageViews[index].image = anyImage
+                            log("Using fallback static image for '\(char)'")
+                        }
+                    }
                 }
             }
         }

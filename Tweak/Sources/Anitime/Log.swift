@@ -3,7 +3,7 @@ import AniTimeC
 
 func log(_ objs: Any...) {
     let string = objs.map { String(describing: $0) }.joined(separator: "; ")
-    let args: [CVarArg] = [ "[AniClock-\(Date().description)] \(string)" ]
+    let args: [CVarArg] = [ "[AniTime-\(Date().description)] \(string)" ]
     withVaList(args) { RLogv("%@", $0) }
     
     // Write log to file

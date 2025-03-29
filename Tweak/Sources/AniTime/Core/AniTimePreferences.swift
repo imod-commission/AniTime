@@ -4,12 +4,12 @@ import libroot
 /// Manages preferences for the Ani Clock tweak
 final class AniTimePreferences {
     static let shared = AniTimePreferences()
-    private(set) var settings: AniClockSettings
+    private(set) var settings: AniTimeSettings
     private let preferencesFilePath: String
     
     private init() {
         preferencesFilePath = jbRootPath("/var/mobile/Library/Preferences/com.yan.anitime.prefs.plist")
-        settings = AniClockSettings()
+        settings = AniTimeSettings()
 
         do {
             try loadSettings()
@@ -23,15 +23,15 @@ final class AniTimePreferences {
         
         guard fileManager.fileExists(atPath: preferencesFilePath),
               let data = fileManager.contents(atPath: preferencesFilePath) else {
-            settings = AniClockSettings()
+            settings = AniTimeSettings()
             return
         }
         
         do {
-            settings = try PropertyListDecoder().decode(AniClockSettings.self, from: data)
+            settings = try PropertyListDecoder().decode(AniTimeSettings.self, from: data)
         } catch {
             NSLog("[Ani] Error decoding preferences: \(error)")
-            settings = AniClockSettings()
+            settings = AniTimeSettings()
             
             try? fileManager.copyItem(
                 at: URL(fileURLWithPath: preferencesFilePath), 
@@ -56,7 +56,7 @@ final class AniTimePreferences {
     }
 }
 
-final class AniClockSettings: Codable {
+final class AniTimeSettings: Codable {
     enum TimeFormat: Int, Codable {
         case system = 0  // Use iOS system setting
         case twelveHour = 1
@@ -78,7 +78,7 @@ final class AniClockSettings: Codable {
     }
 
     var enabled: Bool = true
-    var clockSize: ClockSize = .normal
+    var clockSize: ClockSize = .compact
     var showSeconds: Bool = false
     var hideDate: Bool = false
     var timeFormat: TimeFormat = .system
@@ -96,7 +96,7 @@ final class AniClockSettings: Codable {
         
         // Decode with default values if keys don't exist
         enabled = try container.decodeIfPresent(Bool.self, forKey: .enabled) ?? true
-        clockSize = try container.decodeIfPresent(ClockSize.self, forKey: .clockSize) ?? .normal
+        clockSize = try container.decodeIfPresent(ClockSize.self, forKey: .clockSize) ?? .compact
         showSeconds = try container.decodeIfPresent(Bool.self, forKey: .showSeconds) ?? false
         hideDate = try container.decodeIfPresent(Bool.self, forKey: .hideDate) ?? false
         timeFormat = try container.decodeIfPresent(TimeFormat.self, forKey: .timeFormat) ?? .system
