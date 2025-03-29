@@ -13,7 +13,7 @@ class SBFLockScreenDateViewControllerHook: ClassHook<SBFLockScreenDateViewContro
 
         // return if aniTimeView already exists
         guard aniTimeView == nil else { 
-            log("AniTimeView already exists")
+            //log("AniTimeView already exists")
             aniTimeView?.resumeTimer()
             aniTimeView?.isHidden = false
             return 
@@ -23,14 +23,14 @@ class SBFLockScreenDateViewControllerHook: ClassHook<SBFLockScreenDateViewContro
             guard let effectView = prominentDisplayView.subviews.first(where: {
                 $0.isKind(of: NSClassFromString("BSUIVibrancyEffectView")!)
             }) ?? (prominentDisplayView.subviews.count > 1 ? prominentDisplayView.subviews[1] : nil) else {
-                log("Could not find BSUIVibrancyEffectView")
+                //log("Could not find BSUIVibrancyEffectView")
                 return
             }
 
             guard let containerView = effectView.subviews.first, let timeView = containerView.subviews.first(where: {
                 $0.isKind(of: NSClassFromString("CSProminentTimeView")!)
             }) else {
-                log("Could not find CSProminentTimeView")
+                //log("Could not find CSProminentTimeView")
                 return
             }
 
@@ -63,7 +63,7 @@ class SBFLockScreenDateViewControllerHook: ClassHook<SBFLockScreenDateViewContro
     func viewDidDisappear(_ animated: Bool) {
         orig.viewDidDisappear(animated)
 
-        log("View will disappear!")
+        //log("View will disappear!")
 
         aniTimeView?.stopTimer()
         aniTimeView?.isHidden = true

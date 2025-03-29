@@ -12,8 +12,10 @@ class AniTimeView: UIView {
     private var imageViews: [UIImageView] = []
     private var previousTimeString: String?
     private var containerView: UIView?
+    private let settings = AniTimePreferences.shared.settings
     private let style = AniTimePreferences.shared.settings.style
-    
+    private var currentDigits: [Character] = []
+
     // Constants for sizing
     private let colonWidthRatio: CGFloat = 0.4 // Colon width relative to digit width
     private let sizeScaleFactors: [ClockSize: CGFloat] = [
@@ -38,15 +40,51 @@ class AniTimeView: UIView {
     
     private func setup() {
         backgroundColor = .clear
+        configureTimeFormatter() // Configure formatter once during setup
         GIFCache.shared.loadGIFs { [weak self] in
             self?.updateClock()
         }
         startTimer()
     }
     
+    // Configure the formatter based on settings - call this only when settings change
+    private func configureTimeFormatter() {
+        // Reset formatter state
+        dateFormatter = DateFormatter()
+        dateFormatter.locale = Locale.current
+        
+        switch settings.timeFormat {
+        case .system:
+            // Detect if system uses 24-hour format
+            let template = "j"
+            let format = DateFormatter.dateFormat(fromTemplate: template, options: 0, locale: Locale.current)
+            let is24Hour = format?.contains("a") == false
+            
+            dateFormatter.dateFormat = is24Hour ?
+                (settings.showSeconds ? "HH:mm:ss" : "HH:mm") :
+                (settings.showSeconds ? "h:mm:ss" : "h:mm")
+            
+        case .twelveHour:
+            // Force 12-hour
+            dateFormatter.dateFormat = settings.showSeconds ? "h:mm:ss" : "h:mm"
+            
+        case .twentyFourHour:
+            // Force 24-hour
+            dateFormatter.dateFormat = settings.showSeconds ? "HH:mm:ss" : "HH:mm"
+        }
+        
+        log("Configured time format: \(dateFormatter.dateFormat ?? "unknown")")
+    }
+    
+    // Just get the string using the pre-configured formatter
+    private func getCurrentTimeString() -> String {
+        return dateFormatter.string(from: Date())
+    }
+    
     @objc private func updateClock() {
         let timeString = getCurrentTimeString()
         
+        // Rest of your existing updateClock implementation
         if containerView == nil || previousTimeString?.count != timeString.count {
             rebuildClockView(for: timeString)
         } else if let previousTimeString = previousTimeString {
@@ -64,20 +102,26 @@ class AniTimeView: UIView {
         previousTimeString = timeString
     }
     
+    // Call this method when preferences change
+    func updateSettings() {
+        configureTimeFormatter()
+        updateClock()
+    }
+    
     private func rebuildClockView(for timeString: String) {
         // Clear existing views
         containerView?.removeFromSuperview()
         imageViews.removeAll()
-        
+
         // Get the scale factor based on the selected size
-        let clockSize = AniTimePreferences.shared.settings.clockSize
+        let clockSize = settings.clockSize
         let scaleFactor = sizeScaleFactors[clockSize] ?? 1.0
         
         // Calculate the content area dimensions
         let contentWidth = frame.width * scaleFactor
         let contentHeight = frame.height * scaleFactor
         
-        // Spacing factor to make characters much closer together (0.7 = 30% tighter)
+        //let spacingFactor: CGFloat = CGFloat(settings.digitSpacing)
         let spacingFactor: CGFloat = 0.7
         
         // Additional negative spacing between colon and digits (in points)
@@ -93,7 +137,7 @@ class AniTimeView: UIView {
         
         // Calculate effective total units (each colon counts as colonWidthRatio of a digit)
         let totalUnits = CGFloat(digitCount) + CGFloat(colonCount) * colonWidthRatio
-        
+
         // Calculate the width of a single digit with tighter spacing
         let digitWidth = (contentWidth / totalUnits) * spacingFactor
         let colonWidth = digitWidth * colonWidthRatio
@@ -157,26 +201,9 @@ class AniTimeView: UIView {
         }
     }
     
-    private func getCurrentTimeString() -> String {
-        let settings = AniTimePreferences.shared.settings
-        
-        dateFormatter.locale = Locale(identifier: "en_US_POSIX")
-        
-        // Configure formatter based on settings
-        if settings.shouldUse24HourFormat {
-            dateFormatter.dateFormat = settings.showSeconds ? "HH:mm:ss" : "HH:mm"
-        } else {
-            dateFormatter.dateFormat = settings.showSeconds ? "h:mm" : "h:mm"
-        }
-        
-        return dateFormatter.string(from: Date())
-    }
-    
-    private var currentDigits: [Character] = []
-    
     private func updateImageView(at index: Int, with char: Character) {
         guard index < imageViews.count else {
-            log("Error: Index \(index) out of bounds")
+            //log("Error: Index \(index) out of bounds")
             return
         }
         

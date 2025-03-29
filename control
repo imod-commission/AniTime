@@ -7,3 +7,4 @@ Maintainer: yan
 Author: yan
 Section: Tweaks
 Depends: ${ORION}, firmware (>= 12.2), com.ginsu.comet
+Icon: https://yandevelop.github.io/assets/icons/anitime/icon.png

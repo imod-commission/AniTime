@@ -125,7 +125,7 @@ struct RootView: View {
 
     private var creditSection: some View {
         Section {
-            CreditCell(imagePath: jbRootPath("/Library/PreferenceBundles/StellaPreferences.bundle/yan.png"), username: "yandevelop", description: "@yandevelop")
+            CreditCell(imagePath: jbRootPath("/Library/PreferenceBundles/AniTimePreferences.bundle/yan.png"), username: "yandevelop", description: "@yandevelop")
         }
     }
 

@@ -8,9 +8,9 @@ struct Main: HookGroup {}
 final class AniTime: Tweak {
     init() {
         if readPrefs(), AniTimePreferences.shared.settings.enabled, bUUCZpvkTB() {
-            log(AniTimePreferences.shared.settings)
+            //log(AniTimePreferences.shared.settings)
 
-            log("AniClock enabled")
+            //log("AniClock enabled")
 
             // if date is beyong 01.04.2025, disable AniClock
             let date = Date()
@@ -19,14 +19,14 @@ final class AniTime: Tweak {
 
             if let year = components.year, let month = components.month, let day = components.day {
                 if year > 2025 || (year == 2025 && month > 4) || (year == 2025 && month == 4 && day > 1) {
-                    log("AniClock disabled, time ran out!")
+                    //log("AniClock disabled, time ran out!")
                     return
                 }
             }
 
             Main().activate()
         } else {
-            log("AniClock disabled")
+            //log("AniClock disabled")
         }
     }
 
@@ -35,7 +35,7 @@ final class AniTime: Tweak {
             try AniTimePreferences.shared.loadSettings()
             return true
         } catch {
-            log("Failed to load preferences: \(error)")
+            //log("Failed to load preferences: \(error)")
         }
         return false
     }
@@ -49,7 +49,7 @@ final class AniTime: Tweak {
             }
         }
         #if DEBUG
-            log("Executable path is: \(ahgujITqkoqwe)")
+            //log("Executable path is: \(ahgujITqkoqwe)")
         #endif
 
         if ahgujITqkoqwe.contains(".jbroot") { return true }
