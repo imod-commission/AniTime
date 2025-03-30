@@ -14,7 +14,7 @@ final class AniTimePreferences {
         do {
             try loadSettings()
         } catch {
-            NSLog("[Ani] Failed to load preferences: \(error)")
+            //log("[Ani] Failed to load preferences: \(error)")
         }
     }
     
@@ -30,7 +30,6 @@ final class AniTimePreferences {
         do {
             settings = try PropertyListDecoder().decode(AniTimeSettings.self, from: data)
         } catch {
-            NSLog("[Ani] Error decoding preferences: \(error)")
             settings = AniTimeSettings()
             
             try? fileManager.copyItem(
@@ -57,19 +56,43 @@ final class AniTimePreferences {
 }
 
 final class AniTimeSettings: Codable {
+     enum SpacingOption: String, Codable, CaseIterable {
+        case veryTight = "veryTight"
+        case tight = "tight"
+        case normal = "normal"
+        case wide = "wide"
+        
+        var spacingFactor: CGFloat {
+            switch self {
+            case .veryTight: return 0.5  // 50% tighter
+            case .tight:     return 0.7  // 30% tighter
+            case .normal:    return 0.9  // 10% tighter
+            case .wide:      return 1.1  // 10% wider
+            }
+        }
+        
+        // For UI display
+        var displayName: String {
+            switch self {
+            case .veryTight: return "Very Tight"
+            case .tight:     return "Tight"
+            case .normal:    return "Normal"
+            case .wide:      return "Wide"
+            }
+        }
+    }
+
     enum TimeFormat: Int, Codable {
-        case system = 0  // Use iOS system setting
+        case system = 0 
         case twelveHour = 1
         case twentyFourHour = 2
         
-        // Helper to get current system time format
         static var currentSystemFormat: TimeFormat {
             let formatter = DateFormatter()
             formatter.locale = Locale.current
             formatter.dateStyle = .none
             formatter.timeStyle = .short
-            
-            // Check if formatter string for noon contains "PM" to determine 12h vs 24h
+
             let testDate = Calendar.current.date(bySettingHour: 12, minute: 0, second: 0, of: Date())!
             let timeString = formatter.string(from: testDate)
             
@@ -83,11 +106,12 @@ final class AniTimeSettings: Codable {
     var hideDate: Bool = false
     var timeFormat: TimeFormat = .system
     var style: String = "animated"
+    var spacing: SpacingOption = .tight
     
     init() { }
     
     private enum CodingKeys: String, CodingKey {
-        case enabled, clockSize, showSeconds, hideDate, timeFormat, style
+        case enabled, clockSize, showSeconds, hideDate, timeFormat, style, spacing
     }
     
     /// Custom decoder implementation for backward compatibility
@@ -101,16 +125,12 @@ final class AniTimeSettings: Codable {
         hideDate = try container.decodeIfPresent(Bool.self, forKey: .hideDate) ?? false
         timeFormat = try container.decodeIfPresent(TimeFormat.self, forKey: .timeFormat) ?? .system
         style = try container.decodeIfPresent(String.self, forKey: .style) ?? "animated"
-    }
-
-    var shouldUse24HourFormat: Bool {
-        switch timeFormat {
-            case .system:
-                return TimeFormat.currentSystemFormat == .twentyFourHour
-            case .twelveHour:
-                return false
-            case .twentyFourHour:
-                return true
+        
+        if let spacingString = try container.decodeIfPresent(String.self, forKey: .spacing),
+           let spacingOption = SpacingOption(rawValue: spacingString) {
+            spacing = spacingOption
+        } else {
+            spacing = .tight // Default value
         }
     }
 }

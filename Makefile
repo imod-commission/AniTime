@@ -1,12 +1,9 @@
 export TARGET := iphone:clang:18.0:14.0
 export ARCHS = arm64 arm64e
 INSTALL_TARGET_PROCESSES = Preferences SpringBoard
-export DEBUG=1
 
-THEOS_PACKAGE_SCHEME=rootless
-THEOS_DEVICE_IP=192.168.102.59
 
-SUBPROJECTS = Preferences Tweak
+SUBPROJECTS = Tweak Preferences 
 
 include $(THEOS)/makefiles/common.mk
 include $(THEOS_MAKE_PATH)/aggregate.mk

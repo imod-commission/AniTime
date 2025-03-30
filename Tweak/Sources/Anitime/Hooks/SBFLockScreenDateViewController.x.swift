@@ -1,8 +1,6 @@
 import Orion
 import AniTimeC
 
-var globalAniTimeView: AniTimeView?
-
 class SBFLockScreenDateViewControllerHook: ClassHook<SBFLockScreenDateViewController> {
     typealias Group = Main
 
@@ -13,71 +11,78 @@ class SBFLockScreenDateViewControllerHook: ClassHook<SBFLockScreenDateViewContro
 
         // return if aniTimeView already exists
         guard aniTimeView == nil else { 
-            //log("AniTimeView already exists")
             aniTimeView?.resumeTimer()
             aniTimeView?.isHidden = false
             return 
         }
         
-        if #available(iOS 16, *), let prominentDisplayView = target.view.subviews.first, prominentDisplayView.isKind(of: NSClassFromString("CSProminentDisplayView")!) {
-            guard let effectView = prominentDisplayView.subviews.first(where: {
-                $0.isKind(of: NSClassFromString("BSUIVibrancyEffectView")!)
-            }) ?? (prominentDisplayView.subviews.count > 1 ? prominentDisplayView.subviews[1] : nil) else {
-                //log("Could not find BSUIVibrancyEffectView")
-                return
-            }
-
-            guard let containerView = effectView.subviews.first, let timeView = containerView.subviews.first(where: {
-                $0.isKind(of: NSClassFromString("CSProminentTimeView")!)
-            }) else {
-                //log("Could not find CSProminentTimeView")
-                return
-            }
-
-            var frame = timeView.frame
-
-            // remove timeView from view
-            timeView.removeFromSuperview()
-
-            frame.origin.y += 3
-            let convertedFrame = containerView.convert(frame, to: prominentDisplayView)
-
-            let aniTimeView = AniTimeView(frame: convertedFrame)
-            prominentDisplayView.addSubview(aniTimeView)
-            self.aniTimeView = aniTimeView
-
-            globalAniTimeView = aniTimeView
-
-            if !AniTimePreferences.shared.settings.hideDate { return }
-
-            if let dateView = containerView.subviews.first(where: { 
-                $0.isKind(of: NSClassFromString("CSProminentSubtitleDateView")!) 
-            }) {
-                dateView.isHidden = true
-            }
+        if #available(iOS 16, *) {
+            setupAniTimeView()
         } else {
-            fallbackToiOS15()
+            setupAniTimeViewLegacy()
         }
     }
-    
+
     func viewDidDisappear(_ animated: Bool) {
         orig.viewDidDisappear(animated)
 
-        //log("View will disappear!")
-
-        aniTimeView?.stopTimer()
-        aniTimeView?.isHidden = true
+        if let view = aniTimeView {
+            view.stopTimer()
+            view.isHidden = true
+        }
     }
 
     // orion: new
-    func fallbackToiOS15() {
-        //var frame = target.dateView().subviews.first?.frame ?? target.dateView().frame
-        var frame = target.dateView().frame
-        frame.size.width *= 0.8
+    func setupAniTimeView() {
+        guard let prominentDisplayView = target.view.subviews.first, prominentDisplayView.isKind(of: NSClassFromString("CSProminentDisplayView")!) else {
+            return
+        }
+
+        guard let effectView = prominentDisplayView.subviews.first(where: {
+            $0.isKind(of: NSClassFromString("BSUIVibrancyEffectView")!)
+        }) ?? (prominentDisplayView.subviews.count > 1 ? prominentDisplayView.subviews[1] : nil) else {
+            return
+        }
+
+        guard let containerView = effectView.subviews.first, let timeView = containerView.subviews.first(where: {
+            $0.isKind(of: NSClassFromString("CSProminentTimeView")!)
+        }) else {
+            return
+        }
+
+        var frame = timeView.frame
+
+        timeView.removeFromSuperview()
+
+        frame.origin.y += 3
+        let convertedFrame = containerView.convert(frame, to: prominentDisplayView)
+
+        let aniTimeView = AniTimeView(frame: convertedFrame)
+        prominentDisplayView.addSubview(aniTimeView)
+        self.aniTimeView = aniTimeView
+        globalAniTimeView = aniTimeView
+
+        if !AniTimePreferences.shared.settings.hideDate { return }
+
+        if AniTimePreferences.shared.settings.hideDate {
+            containerView.subviews.first(where: { 
+                $0.isKind(of: NSClassFromString("CSProminentSubtitleDateView")!)
+            })?.isHidden = true
+        }
+    }
+
+    // orion: new
+    func setupAniTimeViewLegacy() {
+        let frame = CGRect(
+            x: 0,
+            y: 0,
+            width: target.dateView().frame.width * 0.8,
+            height: target.dateView().frame.height
+        )
 
         target.dateView().subviews.forEach { $0.removeFromSuperview() }
         // hide clock
-        //target.dateView().subviews.first?.isHidden = true
+        // target.dateView().subviews.first?.isHidden = true
 
 
         let aniTimeView = AniTimeView(frame: CGRect(x: 0, y: 0, width: frame.width, height: frame.height))

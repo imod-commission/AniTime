@@ -13,4 +13,5 @@ final class PreferenceStorage: ObservableObject {
     @Published(key: "hideDate", registry: registry) var hideDate = false
     @Published(key: "timeFormat", registry: registry) var timeFormat = 0
     @Published(key: "style", registry: registry) var style = "animated"
+    @Published(key: "spacing", registry: registry) var spacing = "tight"
 }

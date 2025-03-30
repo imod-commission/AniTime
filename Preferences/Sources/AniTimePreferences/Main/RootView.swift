@@ -18,8 +18,8 @@ struct RootView: View {
             Form {
                 headerView
                 generalSection
-                customizationSection
-                timeFormatSection
+                displaySection.disabled(!preferenceStorage.enabled)
+                timeFormatSection.disabled(!preferenceStorage.enabled)
                 emptySection(height: 20.0)
                 if isExpanded {
                     creditSection
@@ -59,47 +59,96 @@ struct RootView: View {
     private var generalSection: some View {
         Section(header: Text("General")) {
             Toggle("Enabled", isOn: $preferenceStorage.enabled).onChange(of: preferenceStorage.enabled) { _ in
-                handleToggleChange(toggleName: "enabled")
+                handleValueChange(toggleName: "enabled")
             }.foregroundColor(preferenceStorage.enabled ? .primary : .secondary)
         }
     }
 
-    private var customizationSection: some View {
-        Section(header: Text("Customization")) {
-            Picker("Style", selection: $preferenceStorage.style) {
-                Text("Animated").tag("animated")
-                Text("Static").tag("static")
-            }.onChange(of: preferenceStorage.style) { _ in
-                handleToggleChange(toggleName: "style")
-            }.pickerStyle(SegmentedPickerStyle())
-            Picker("Size", selection: $preferenceStorage.clockSize) {
-                Text("Small").tag("small")
-                Text("Compact").tag("compact")
-                Text("Normal").tag("normal")
-            }.onChange(of: preferenceStorage.clockSize) { _ in
-                handleToggleChange(toggleName: "clockSize")
-            }.pickerStyle(SegmentedPickerStyle())
-            Toggle("Show seconds", isOn: $preferenceStorage.showSeconds).onChange(of: preferenceStorage.showSeconds) { _ in
-                handleToggleChange(toggleName: "showSeconds")
-            }
-            // only iOS 16+
-            if #available(iOS 16.0, *) {
-                Toggle("Hide date", isOn: $preferenceStorage.hideDate).onChange(of: preferenceStorage.hideDate) { _ in
-                    handleToggleChange(toggleName: "hideDate")
+    private var displaySection: some View {
+        Section(header: Text("Display")) {
+            VStack(alignment: .leading, spacing: 8) {
+                Text("Animation Style")
+                    .font(.headline)
+                Text("Choose between animated GIFs or static images")
+                    .font(.caption)
+                    .foregroundColor(.secondary)
+                Picker("", selection: $preferenceStorage.style) {
+                    Text("Animated").tag("animated")
+                    Text("Static").tag("static")
+                }.onChange(of: preferenceStorage.style) { _ in
+                    handleValueChange(toggleName: "style")
+                }.pickerStyle(SegmentedPickerStyle())
+            }.padding(.vertical, 8)
+            
+            VStack(alignment: .leading, spacing: 8) {
+                Text("Clock Size")
+                    .font(.headline)
+                HStack(spacing: 15) {
+                    //Image(systemName: "clock").font(.system(size: 18))
+                    
+                    Picker("", selection: $preferenceStorage.clockSize) {
+                        Text("Small").tag("small")
+                        Text("Compact").tag("compact")
+                        Text("Normal").tag("normal")
+                    }.onChange(of: preferenceStorage.clockSize) { _ in
+                        handleValueChange(toggleName: "clockSize")
+                    }.pickerStyle(SegmentedPickerStyle())
                 }
             }
+            .padding(.vertical, 8)
+            
+            VStack(alignment: .leading, spacing: 8) {
+                Text("Digit Spacing")
+                    .font(.headline)
+                Text("Control how close digits appear next to each other")
+                    .font(.caption)
+                    .foregroundColor(.secondary)
+                
+                // Simple segmented picker like the others
+                Picker("", selection: $preferenceStorage.spacing) {
+                    Text("Very Tight").tag("veryTight")
+                    Text("Tight").tag("tight")
+                    Text("Normal").tag("normal") 
+                    Text("Wide").tag("wide")
+                }.onChange(of: preferenceStorage.spacing) { _ in
+                    handleValueChange(toggleName: "spacing")
+                }.pickerStyle(SegmentedPickerStyle())
+            }.padding(.vertical, 8)
         }
     }
 
     private var timeFormatSection: some View {
         Section(header: Text("Time Format")) {
-            Picker("Time Format", selection: $preferenceStorage.timeFormat) {
-                Text("System").tag(0)
-                Text("12-hour").tag(1)
-                Text("24-hour").tag(2)
-            }.onChange(of: preferenceStorage.timeFormat) { _ in
-                handleToggleChange(toggleName: "timeFormat")
-            }.pickerStyle(SegmentedPickerStyle())
+            VStack(alignment: .leading, spacing: 8) {
+                Text("Time Display Format")
+                    .font(.headline)
+                Text("Choose between 12-hour (1:30) or 24-hour (13:30) format")
+                    .font(.caption)
+                    .foregroundColor(.secondary)
+                Picker("", selection: $preferenceStorage.timeFormat) {
+                    Text("System").tag(0)
+                    Text("12-hour").tag(1)
+                    Text("24-hour").tag(2)
+                }.onChange(of: preferenceStorage.timeFormat) { _ in
+                    handleValueChange(toggleName: "timeFormat")
+                }.pickerStyle(SegmentedPickerStyle())
+            }.padding(.vertical, 8)
+            
+            // Time components with descriptions
+            VStack(alignment: .leading, spacing: 8) {
+                Text("Time Components")
+                    .font(.headline)
+                
+                Toggle("Show seconds", isOn: $preferenceStorage.showSeconds).onChange(of: preferenceStorage.showSeconds) { _ in
+                        handleValueChange(toggleName: "showSeconds")
+                    }
+                
+                if #available(iOS 16.0, *) {
+                    Toggle("Hide date", isOn: $preferenceStorage.hideDate).onChange(of: preferenceStorage.hideDate) { _ in
+                            handleValueChange(toggleName: "hideDate")
+                        }
+                }
+            }
         }
     }
 
@@ -141,15 +190,15 @@ struct RootView: View {
         initialValues["clockSize"] = preferenceStorage.clockSize
         initialValues["style"] = preferenceStorage.style
         initialValues["timeFormat"] = preferenceStorage.timeFormat
+        initialValues["spacing"] = preferenceStorage.spacing
     }
 
-    @inline(__always) private func handleToggleChange(toggleName: String) {
+    @inline(__always) private func handleValueChange(toggleName: String) {
         let wasEmpty = togglesNeedingRespring.isEmpty
         
         // Handle pickers differently than binary toggles
         switch toggleName {
-        case "clockSize", "style", "timeFormat":
-            // For pickers: Compare with initial value
+        case "clockSize", "style", "timeFormat", "spacing":
             let currentValue = getValue(for: toggleName)
             let initialValue = initialValues[toggleName]
             
@@ -185,6 +234,8 @@ struct RootView: View {
             return preferenceStorage.style as AnyHashable
         case "timeFormat":
             return preferenceStorage.timeFormat as AnyHashable
+        case "spacing":
+            return preferenceStorage.spacing as AnyHashable
         default:
             return nil
         }

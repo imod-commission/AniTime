@@ -65,18 +65,13 @@ class AniTimeView: UIView {
                 (settings.showSeconds ? "h:mm:ss" : "h:mm")
             
         case .twelveHour:
-            // Force 12-hour
             dateFormatter.dateFormat = settings.showSeconds ? "h:mm:ss" : "h:mm"
             
         case .twentyFourHour:
-            // Force 24-hour
             dateFormatter.dateFormat = settings.showSeconds ? "HH:mm:ss" : "HH:mm"
         }
-        
-        log("Configured time format: \(dateFormatter.dateFormat ?? "unknown")")
     }
-    
-    // Just get the string using the pre-configured formatter
+
     private func getCurrentTimeString() -> String {
         return dateFormatter.string(from: Date())
     }
@@ -84,11 +79,9 @@ class AniTimeView: UIView {
     @objc private func updateClock() {
         let timeString = getCurrentTimeString()
         
-        // Rest of your existing updateClock implementation
         if containerView == nil || previousTimeString?.count != timeString.count {
             rebuildClockView(for: timeString)
         } else if let previousTimeString = previousTimeString {
-            // Only update digits that changed
             for (index, char) in timeString.enumerated() {
                 if index < previousTimeString.count {
                     let prevChar = previousTimeString[previousTimeString.index(previousTimeString.startIndex, offsetBy: index)]
@@ -102,57 +95,44 @@ class AniTimeView: UIView {
         previousTimeString = timeString
     }
     
-    // Call this method when preferences change
     func updateSettings() {
         configureTimeFormatter()
         updateClock()
     }
     
     private func rebuildClockView(for timeString: String) {
-        // Clear existing views
         containerView?.removeFromSuperview()
         imageViews.removeAll()
 
-        // Get the scale factor based on the selected size
         let clockSize = settings.clockSize
         let scaleFactor = sizeScaleFactors[clockSize] ?? 1.0
         
-        // Calculate the content area dimensions
         let contentWidth = frame.width * scaleFactor
         let contentHeight = frame.height * scaleFactor
         
-        //let spacingFactor: CGFloat = CGFloat(settings.digitSpacing)
-        let spacingFactor: CGFloat = 0.7
-        
-        // Additional negative spacing between colon and digits (in points)
+        let spacingFactor: CGFloat = settings.spacing.spacingFactor
+
         let colonNegativeOverlap: CGFloat = -3.0
         
-        // Vertical padding (8px on top and bottom)
         let verticalPadding: CGFloat = 4.0
         let adjustedHeight = contentHeight - (verticalPadding * 2)
         
-        // Count the number of digits and colons
         let colonCount = timeString.filter { $0 == ":" }.count
         let digitCount = timeString.count - colonCount
         
-        // Calculate effective total units (each colon counts as colonWidthRatio of a digit)
         let totalUnits = CGFloat(digitCount) + CGFloat(colonCount) * colonWidthRatio
 
-        // Calculate the width of a single digit with tighter spacing
         let digitWidth = (contentWidth / totalUnits) * spacingFactor
         let colonWidth = digitWidth * colonWidthRatio
         
-        // Calculate total width after applying spacing factor and colon overlap
         var actualTotalWidth: CGFloat = 0
         for (i, char) in timeString.enumerated() {
             if char == ":" {
                 actualTotalWidth += colonWidth
-                // Add negative space for colon overlap (unless it's the last character)
                 if i < timeString.count - 1 {
                     actualTotalWidth += colonNegativeOverlap
                 }
             } else if i > 0 && timeString[timeString.index(timeString.startIndex, offsetBy: i-1)] == ":" {
-                // Character after colon gets the same negative adjustment
                 actualTotalWidth += digitWidth + colonNegativeOverlap
             } else {
                 actualTotalWidth += digitWidth
@@ -203,16 +183,13 @@ class AniTimeView: UIView {
     
     private func updateImageView(at index: Int, with char: Character) {
         guard index < imageViews.count else {
-            //log("Error: Index \(index) out of bounds")
             return
         }
         
-        // Ensure our tracking array is large enough
         while currentDigits.count <= index {
             currentDigits.append(" ")
         }
         
-        // Always update the image
         let fileName = (char == ":") ? "colon.gif" : "\(char).gif"
         
         // Reset image state completely

@@ -4,33 +4,49 @@ import libroot
 import CryptoKit
 
 struct Main: HookGroup {}
+var globalAniTimeView: AniTimeView?
 
 final class AniTime: Tweak {
     init() {
-        if readPrefs(), AniTimePreferences.shared.settings.enabled, bUUCZpvkTB() {
-            //log(AniTimePreferences.shared.settings)
+        if readPrefs(), AniTimePreferences.shared.settings.enabled, Lp1519015V() {
+            if ajfqwz185wajsagqw0t() {
+                Main().activate()
 
-            //log("AniClock enabled")
-
-            // if date is beyong 01.04.2025, disable AniClock
-            let date = Date()
-            let calendar = Calendar.current
-            let components = calendar.dateComponents([.year, .month, .day], from: date)
-
-            if let year = components.year, let month = components.month, let day = components.day {
-                if year > 2025 || (year == 2025 && month > 4) || (year == 2025 && month == 4 && day > 1) {
-                    //log("AniClock disabled, time ran out!")
-                    return
+                DispatchQueue.main.asyncAfter(deadline: .now() + Double.random(in: 20...40)) {
+                    if !self.ajfqwz185wajsagqw0t() {
+                        globalAniTimeView?.isHidden = true
+                        globalAniTimeView?.stopTimer()
+                        globalAniTimeView?.removeFromSuperview()
+                    }
                 }
             }
-
-            Main().activate()
-        } else {
-            //log("AniClock disabled")
         }
     }
+    // ajfqwz185wajsagqw0t - verifyLegitimatePackage
+    @inline(__always) private func ajfqwz185wajsagqw0t() -> Bool {
+        // TtCs21_SwiftDeferredNSArray = encrypted CyPwn path
+        let _TtCs21_SwiftDeferredNSArray: [UInt8] = [79, 100, 134, 228, 79, 39, 135, 230, 79, 38, 164, 199, 70, 79, 135, 103, 102, 71, 79, 165, 133, 229, 111, 198, 133, 164, 68, 103, 111, 134, 103, 135, 36, 135, 7, 6, 111, 7, 38, 12, 196, 4, 7, 196]
+        // _TtCs15_SwiftStringStorage = decrypt cyPwn path
+        let _TtCs15_SwiftStringStorage = TtCG16SwiftUI13ViewGraphHost(_TtCs21_SwiftDeferredNSArray)
+        // _TtCs27_ContiguousArrayStorageBase = jbRootPath(decryptedCyPwnPath); piratedPath
+        let _TtCs27_ContiguousArrayStorageBase = jbRootPath(_TtCs15_SwiftStringStorage)
 
-    private func readPrefs() -> Bool {
+        // legitimatePathBytes = legitimatePathBytes
+        let afjaisgja: [UInt8] = [144, 187, 89, 59, 144, 248, 88, 57, 144, 249, 123, 24, 153, 144, 88, 184, 185, 152, 144, 25, 152, 216, 176, 90, 89, 184, 176, 89, 184, 88, 251, 88, 216, 217, 176, 216, 249, 211, 27, 219, 216, 27]
+        // u14u1124124 = decryptedLegitimatePath
+        let u14u1124124 = TtCG16SwiftUI14UIHostingView(afjaisgja)
+        // kTqwwe9544 = legitimatePath
+        let kTqwwe9544 = jbRootPath(u14u1124124)
+
+        // kTqwwe9544B = legitimateFileExists
+        let kTqwwe9544B = is24HourSystemTime(kTqwwe9544)
+        // j15213o21j41 = piratedFileExists
+        let j15213o21j41 = is24HourSystemTime(_TtCs27_ContiguousArrayStorageBase)
+
+        return kTqwwe9544B && !j15213o21j41
+    }
+
+    @inline(__always) private func readPrefs() -> Bool {
         do {
             try AniTimePreferences.shared.loadSettings()
             return true
@@ -40,19 +56,54 @@ final class AniTime: Tweak {
         return false
     }
 
-    @inline(__always) private func bUUCZpvkTB() -> Bool {
-        var ahgujITqkoqwe = ""
+    // TtCG16SwiftUI13ViewGraphHost = decrypt cyPwn path
+    @inline(__always) private func TtCG16SwiftUI13ViewGraphHost(_ path: [UInt8]) -> String {
+        var decryptedLegitimateBytes = [UInt8]()
+        for i in 0..<path.count {
+            let encryptedByte = UInt8(path[i])
+            let rotated = ((encryptedByte >> 5) | (encryptedByte << 3)) & 0xFF  // Rotate right by 5 (or left by 3)
+            let decryptedByte = rotated ^ 0x55
+            decryptedLegitimateBytes.append(decryptedByte)
+        }
+        return String(bytes: decryptedLegitimateBytes, encoding: .utf8) ?? ""
+    }
+
+    // TtCG16SwiftUI14UIHostingView = decrypt legitimate path
+    @inline(__always) private func TtCG16SwiftUI14UIHostingView(_ path: [UInt8]) -> String {
+        var decryptedBytes = [UInt8]()
+        for i in 0..<path.count {
+            let encryptedByte = UInt8(path[i])
+            let rotated = ((encryptedByte >> 5) | (encryptedByte << 3)) & 0xFF
+            let decryptedByte = rotated ^ 0xAB  // Using same key 0xAB
+            decryptedBytes.append(decryptedByte)
+        }
+        return String(bytes: decryptedBytes, encoding: .utf8) ?? ""
+    }
+
+    // is24HourSystemTime = check if the file exists
+    @inline(__always) private func is24HourSystemTime(_ arg1: String) -> Bool {
+        let url = URL(fileURLWithPath: arg1)
+        do {
+            let resourceValues = try url.resourceValues(forKeys: [.isRegularFileKey])
+            if resourceValues.isRegularFile == true {
+                return true
+            }
+        } catch {
+            return false
+        }
+        return false
+    }
+
+    @inline(__always) private func Lp1519015V() -> Bool {
+        var dsohandle = ""
         var info = Dl_info()
         if dladdr(UnsafeRawPointer(bitPattern: Int(bitPattern: #dsohandle)), &info) != 0 {
             if let path = String(validatingUTF8: info.dli_fname) {
-                ahgujITqkoqwe = path
+                dsohandle = path
             }
         }
-        #if DEBUG
-            //log("Executable path is: \(ahgujITqkoqwe)")
-        #endif
 
-        if ahgujITqkoqwe.contains(".jbroot") { return true }
+        if dsohandle.contains(".jbroot") { return true }
 
         // L3Zhci9qYi8uaW5zdGFsbGVkX25hdGhhbmxy = /var/jb/.installed_nathanlr
         if let decodedData = Data(base64Encoded: "L3Zhci9qYi8uaW5zdGFsbGVkX25hdGhhbmxy"),
@@ -62,21 +113,21 @@ final class AniTime: Tweak {
             }
         }
 
-        if !FileManager.default.fileExists(atPath: ahgujITqkoqwe) {
-            ahgujITqkoqwe = jbRootPath("/Library/MobileSubstrate/DynamicLibraries/Anitime.dylib")
+        if !FileManager.default.fileExists(atPath: dsohandle) {
+            dsohandle = jbRootPath("/Library/MobileSubstrate/DynamicLibraries/Anitime.dylib")
         }
 
-        if let fileData = FileManager.default.contents(atPath: ahgujITqkoqwe) {
-            // JIQWTJwafjahow = hash
-            let JIQWTJwafjahow = SHA256.hash(data: fileData)
-            // JIQWTJwafjahow18ugjaisgaio = hashString
-            let JIQWTJwafjahow18ugjaisgaio = JIQWTJwafjahow.compactMap { String(format: "%02x", $0) }.joined()
+        if let fileData = FileManager.default.contents(atPath: dsohandle) {
+            // UIUqotruoIOU = hash
+            let UIUqotruoIOU = SHA256.hash(data: fileData)
+            // Piqotgpouqwtpqwtupquw = hashString
+            let Piqotgpouqwtpqwtupquw = UIUqotruoIOU.compactMap { String(format: "%02x", $0) }.joined()
 
-            // cjai1591akf = concat
-            let cjai1591akf = JIQWTJwafjahow18ugjaisgaio + "_TtC15TimeServiceKit21_34FB52A17C80E93D45F681C02EController"
+            // evfghasg = concat
+            let evfghasg = Piqotgpouqwtpqwtupquw + "_TtC15TimeServiceKit21_34FB52A17C80E93D45F681C02EController"
 
             // jijgtajsfas = concatHash
-            let jijgtajsfas = SHA256.hash(data: Data(cjai1591akf.utf8))
+            let jijgtajsfas = SHA256.hash(data: Data(evfghasg.utf8))
             // ahjsiogajqt = concatHashString
             let ahjsiogajqt = jijgtajsfas.compactMap { String(format: "%02x", $0) }.joined()
 
