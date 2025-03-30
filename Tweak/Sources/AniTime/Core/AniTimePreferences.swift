@@ -101,7 +101,7 @@ final class AniTimeSettings: Codable {
     }
 
     var enabled: Bool = true
-    var clockSize: ClockSize = .compact
+    var clockSize: ClockSize = .normal
     var showSeconds: Bool = false
     var hideDate: Bool = false
     var timeFormat: TimeFormat = .system
