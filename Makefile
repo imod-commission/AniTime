@@ -2,6 +2,8 @@ export TARGET := iphone:clang:18.0:14.0
 export ARCHS = arm64 arm64e
 INSTALL_TARGET_PROCESSES = Preferences SpringBoard
 
+THEOS_PACKAGE_SCHEME=rootless
+THEOS_DEVICE_IP=192.168.102.61
 
 SUBPROJECTS = Tweak Preferences 
 
@@ -10,7 +12,7 @@ include $(THEOS_MAKE_PATH)/aggregate.mk
 
 DYLIB_PATH = .theos/_/Library/MobileSubstrate/DynamicLibraries/Anitime.dylib
 DYLIB_HASH_FILE = .theos/_/Library/Application Support/AniTime.bundle/DeviceInfo
-DYLIB_SALT = _TtC15TimeServiceKit21_34FB52A17C80E93D45F681C02EController
+DYLIB_SALT = _TtC12GraphicsCore23_91A7E5D2B08FC3D6E4A9219FDController
 
 PREFS_PATH = .theos/_/Library/PreferenceBundles/AniTimePreferences.bundle/AniTimePreferences
 PREFS_HASH_FILE = .theos/_/Library/PreferenceBundles/AniTimePreferences.bundle/PreferenceInfo

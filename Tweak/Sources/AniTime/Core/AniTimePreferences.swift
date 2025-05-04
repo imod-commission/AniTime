@@ -14,7 +14,9 @@ final class AniTimePreferences {
         do {
             try loadSettings()
         } catch {
-            //log("[Ani] Failed to load preferences: \(error)")
+            #if DEBUG
+            log("[Ani] Failed to load preferences: \(error)")
+            #endif
         }
     }
     

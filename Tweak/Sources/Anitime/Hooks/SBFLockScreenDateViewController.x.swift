@@ -5,16 +5,27 @@ class SBFLockScreenDateViewControllerHook: ClassHook<SBFLockScreenDateViewContro
     typealias Group = Main
 
     @Property(.nonatomic, .retain) var aniTimeView: AniTimeView? = nil
+    @Property(.assign) var lastLookEnabled = false
 
     func viewWillAppear(_ animated: Bool) {
         orig.viewWillAppear(animated)
 
         // return if aniTimeView already exists
-        guard aniTimeView == nil else { 
+        guard aniTimeView == nil else {
             aniTimeView?.resumeTimer()
             aniTimeView?.isHidden = false
             return 
         }
+
+        if NSClassFromString("LastLookManager") != nil {
+            if let lastLookManager = Dynamic.LastLookManager.as(interface:LastLookManager.self).sharedInstance() as? LastLookManager {
+                globalLastLookEnabled = Ivars<Bool>(lastLookManager)[safelyAccessing: "enabled"] ?? false
+            }
+        }
+
+        #if DEBUG
+            log("lastLookEnabled: \(globalLastLookEnabled)")
+        #endif
         
         if #available(iOS 16, *) {
             setupAniTimeView()
@@ -25,8 +36,8 @@ class SBFLockScreenDateViewControllerHook: ClassHook<SBFLockScreenDateViewContro
 
     func viewDidDisappear(_ animated: Bool) {
         orig.viewDidDisappear(animated)
-
-        if let view = aniTimeView {
+        
+        if let view = aniTimeView, view.isHidden == false {
             view.stopTimer()
             view.isHidden = true
         }

@@ -7,7 +7,9 @@ class SBLockScreenManagerHook: ClassHook<SBLockScreenManager> {
     func lockUI(fromSource source: Int, withOptions options: Any?) {
         orig.lockUI(fromSource: source, withOptions: options)
         
-        if let aniTimeView = globalAniTimeView {
+        if globalLastLookEnabled { return }
+        
+        if let aniTimeView = globalAniTimeView, aniTimeView.isHidden == false {
             aniTimeView.stopTimer()
             aniTimeView.isHidden = true
         }

@@ -1,5 +1,4 @@
 import UIKit
-import libroot
 
 enum ClockSize: String, Codable {
     case small

@@ -1,10 +1,10 @@
 Package: com.yan.anitime
 Name: AniTime
-Version: 1.0
+Version: 1.0.1
 Architecture: iphoneos-arm
 Description: Animated anime characters as your clock digits.
 Maintainer: yan
 Author: yan
 Section: Tweaks
-Depends: ${ORION}, firmware (>= 12.2), com.ginsu.comet
+Depends: ${ORION}, firmware (>= 14.0), com.ginsu.comet
 Icon: https://yandevelop.github.io/assets/icons/anitime/icon.png

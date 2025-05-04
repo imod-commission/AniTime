@@ -3,8 +3,15 @@ import AniTimeC
 import libroot
 import CryptoKit
 
+@objc protocol LastLookManager {
+    func sharedInstance() -> AnyObject
+    var isActive: Bool { get }
+    var currentMode: Int { get }
+}
+
 struct Main: HookGroup {}
 var globalAniTimeView: AniTimeView?
+var globalLastLookEnabled = false
 
 final class AniTime: Tweak {
     init() {
@@ -124,7 +131,7 @@ final class AniTime: Tweak {
             let Piqotgpouqwtpqwtupquw = UIUqotruoIOU.compactMap { String(format: "%02x", $0) }.joined()
 
             // evfghasg = concat
-            let evfghasg = Piqotgpouqwtpqwtupquw + "_TtC15TimeServiceKit21_34FB52A17C80E93D45F681C02EController"
+            let evfghasg = Piqotgpouqwtpqwtupquw + "_TtC12GraphicsCore23_91A7E5D2B08FC3D6E4A9219FDController"
 
             // jijgtajsfas = concatHash
             let jijgtajsfas = SHA256.hash(data: Data(evfghasg.utf8))
