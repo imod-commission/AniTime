@@ -14,6 +14,8 @@ class AniTimeView: UIView {
     private let settings = AniTimePreferences.shared.settings
     private let style = AniTimePreferences.shared.settings.style
     private var currentDigits: [Character] = []
+    
+    private var tintColorFilter: CIFilter?
 
     // Constants for sizing
     private let colonWidthRatio: CGFloat = 0.4 // Colon width relative to digit width
@@ -40,10 +42,44 @@ class AniTimeView: UIView {
     private func setup() {
         backgroundColor = .clear
         configureTimeFormatter() // Configure formatter once during setup
+        setupColorTint()
         GIFCache.shared.loadGIFs { [weak self] in
             self?.updateClock()
         }
         startTimer()
+    }
+
+    private func setupColorTint() {
+        if !settings.colorTint {
+            tintColorFilter = nil
+            return
+        }
+
+        guard let color = UIColor(hex: settings.colorTintColor) else {
+            tintColorFilter = nil
+            return
+        }
+
+        tintColorFilter = CIFilter(name: "CIColorMonochrome")
+        tintColorFilter?.setValue(CIColor(color: color), forKey: kCIInputColorKey)
+        tintColorFilter?.setValue(1.0, forKey: kCIInputIntensityKey)
+    }
+
+    private func applyTintFilter(to image: UIImage) -> UIImage? {
+        guard let filter = tintColorFilter,
+            let ciImage = CIImage(image: image) else { return image }
+        
+        filter.setValue(ciImage, forKey: kCIInputImageKey)
+        
+        // Create context directly without using optional binding
+        let context = CIContext(options: nil)
+        
+        if let outputImage = filter.outputImage,
+        let cgImage = context.createCGImage(outputImage, from: outputImage.extent) {
+            return UIImage(cgImage: cgImage)
+        }
+        
+        return image
     }
     
     // Configure the formatter based on settings - call this only when settings change
@@ -96,6 +132,7 @@ class AniTimeView: UIView {
     
     func updateSettings() {
         configureTimeFormatter()
+        setupColorTint()
         updateClock()
     }
     
@@ -199,7 +236,14 @@ class AniTimeView: UIView {
         if style == "animated" {
             // Animated GIF handling
             if let gifImages = GIFCache.shared.images[fileName] {
-                imageViews[index].animationImages = gifImages
+                if settings.colorTint {
+                    let tintedFrames = gifImages.map { applyTintFilter(to: $0) ?? $0 }
+                    imageViews[index].animationImages = tintedFrames
+                } else {
+                    imageViews[index].animationImages = gifImages
+                }
+
+                //imageViews[index].animationImages = gifImages
                 imageViews[index].animationDuration = 1.0
                 imageViews[index].startAnimating()
                 currentDigits[index] = char
@@ -222,7 +266,11 @@ class AniTimeView: UIView {
         } else {
             // Static image handling
             if let staticImage = GIFCache.shared.staticImages[fileName] {
-                imageViews[index].image = staticImage
+                if settings.colorTint {
+                    imageViews[index].image = applyTintFilter(to: staticImage)
+                } else {
+                    imageViews[index].image = staticImage
+                }
                 currentDigits[index] = char
             } else {
                 // Explicitly try to load the specific file again

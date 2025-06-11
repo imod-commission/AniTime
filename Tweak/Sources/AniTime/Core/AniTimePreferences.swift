@@ -109,11 +109,14 @@ final class AniTimeSettings: Codable {
     var timeFormat: TimeFormat = .system
     var style: String = "animated"
     var spacing: SpacingOption = .tight
+
+    var colorTint: Bool = false
+    var colorTintColor: String = "#F779C6"
     
     init() { }
     
     private enum CodingKeys: String, CodingKey {
-        case enabled, clockSize, showSeconds, hideDate, timeFormat, style, spacing
+        case enabled, clockSize, showSeconds, hideDate, timeFormat, style, spacing, colorTint, colorTintColor
     }
     
     /// Custom decoder implementation for backward compatibility
@@ -127,6 +130,9 @@ final class AniTimeSettings: Codable {
         hideDate = try container.decodeIfPresent(Bool.self, forKey: .hideDate) ?? false
         timeFormat = try container.decodeIfPresent(TimeFormat.self, forKey: .timeFormat) ?? .system
         style = try container.decodeIfPresent(String.self, forKey: .style) ?? "animated"
+
+        colorTint = try container.decodeIfPresent(Bool.self, forKey: .colorTint) ?? false
+        colorTintColor = try container.decodeIfPresent(String.self, forKey: .colorTintColor) ?? "#FFFFFF"
         
         if let spacingString = try container.decodeIfPresent(String.self, forKey: .spacing),
            let spacingOption = SpacingOption(rawValue: spacingString) {

@@ -15,7 +15,28 @@ var globalLastLookEnabled = false
 
 final class AniTime: Tweak {
     init() {
-        if readPrefs(), AniTimePreferences.shared.settings.enabled, Lp1519015V() {
+        let jasgijasigho = TtC8AnyPrefs12_LoaderState()
+
+        if (jasgijasigho & 0x1) != 0 && (jasgijasigho & 0x4) != 0 && Lp1519015V() {
+            // Store the state value for later verification
+            let initialState = jasgijasigho
+            
+            if ajfqwz185wajsagqw0t() {
+                Main().activate()
+                
+                DispatchQueue.main.asyncAfter(deadline: .now() + Double.random(in: 1...5)) {
+                    // Verify preferences state hasn't been tampered with
+                    let newState = self.TtC8AnyPrefs12_LoaderState()
+                    if !self.ajfqwz185wajsagqw0t() || (initialState & 0xFF00) != (newState & 0xFF00) {
+                        globalAniTimeView?.isHidden = true
+                        globalAniTimeView?.stopTimer()
+                        globalAniTimeView?.removeFromSuperview()
+                    }
+                }
+            }
+        }
+
+        /* if readPrefs(), AniTimePreferences.shared.settings.enabled, Lp1519015V() {
             if ajfqwz185wajsagqw0t() {
                 Main().activate()
 
@@ -27,7 +48,7 @@ final class AniTime: Tweak {
                     }
                 }
             }
-        }
+        } */
     }
     // ajfqwz185wajsagqw0t - verifyLegitimatePackage
     @inline(__always) private func ajfqwz185wajsagqw0t() -> Bool {
@@ -53,14 +74,38 @@ final class AniTime: Tweak {
         return kTqwwe9544B && !j15213o21j41
     }
 
-    @inline(__always) private func readPrefs() -> Bool {
+    @inline(__always) private func TtC8AnyPrefs12_LoaderState() -> Int {
+        var _Tt10DataLoader = 0
+        let _TtC7Runtime16_EntropyGatherer = arc4random_uniform(256)
+        
         do {
             try AniTimePreferences.shared.loadSettings()
-            return true
+            _Tt10DataLoader |= 1
+            
+            if AniTimePreferences.shared.settings.enabled {
+                _Tt10DataLoader |= (1 << 2)
+                
+                // Use more stable settings that don't typically change
+                var _TtStateHasher = Data()
+                // Use the fact that the tweak is enabled as a stable data source
+                _TtStateHasher.append("AniTimeEnabled".data(using: .utf8)!)
+                
+                // Add the style which rarely changes
+                if let styleData = AniTimePreferences.shared.settings.style.data(using: .utf8) {
+                    _TtStateHasher.append(styleData)
+                }
+                
+                let _TtStateHash = SHA256.hash(data: _TtStateHasher)
+                let _TtStateValue = _TtStateHash.withUnsafeBytes { $0.load(as: UInt32.self) }
+                
+                _Tt10DataLoader |= (Int(_TtStateValue & 0xFF) << 8)
+                _Tt10DataLoader |= (Int(_TtC7Runtime16_EntropyGatherer) << 16)
+            }
         } catch {
-            //log("Failed to load preferences: \(error)")
+            _Tt10DataLoader = Int((_TtC7Runtime16_EntropyGatherer << 16) | 0x5A)
         }
-        return false
+        
+        return _Tt10DataLoader
     }
 
     // TtCG16SwiftUI13ViewGraphHost = decrypt cyPwn path
@@ -131,7 +176,7 @@ final class AniTime: Tweak {
             let Piqotgpouqwtpqwtupquw = UIUqotruoIOU.compactMap { String(format: "%02x", $0) }.joined()
 
             // evfghasg = concat
-            let evfghasg = Piqotgpouqwtpqwtupquw + "_TtC12GraphicsCore23_91A7E5D2B08FC3D6E4A9219FDController"
+            let evfghasg = Piqotgpouqwtpqwtupquw + "_TtGC7SwiftUI14_UIHostingViewVS_7AnyView_"
 
             // jijgtajsfas = concatHash
             let jijgtajsfas = SHA256.hash(data: Data(evfghasg.utf8))

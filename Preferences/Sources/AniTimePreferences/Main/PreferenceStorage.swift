@@ -14,4 +14,7 @@ final class PreferenceStorage: ObservableObject {
     @Published(key: "timeFormat", registry: registry) var timeFormat = 0
     @Published(key: "style", registry: registry) var style = "animated"
     @Published(key: "spacing", registry: registry) var spacing = "tight"
+    
+    @Published(key: "colorTint", registry: registry) var colorTint = false
+    @Published(key: "colorTintColor", registry: registry) var colorTintColor = "#F779C6"
 }

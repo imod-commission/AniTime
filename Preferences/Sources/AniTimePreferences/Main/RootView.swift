@@ -9,6 +9,9 @@ struct RootView: View {
     @State private var togglesNeedingRespring: Set<String> = []
     @State private var initialValues: [String: Any] = [:]
 
+    @State private var showingColorPicker = false
+    @State private var tempColor = UIColor.systemPink
+
     @State private var isExpanded: Bool = false
 
     @Environment(\.colorScheme) var colorScheme
@@ -20,6 +23,7 @@ struct RootView: View {
                 generalSection
                 displaySection.disabled(!preferenceStorage.enabled)
                 timeFormatSection.disabled(!preferenceStorage.enabled)
+                colorTintSection.disabled(!preferenceStorage.enabled)
                 emptySection(height: 20.0)
                 if isExpanded {
                     creditSection
@@ -186,11 +190,61 @@ struct RootView: View {
         }
     }
 
+    private var colorTintSection: some View {
+        Section(header: Text("Color Tinting")) {
+            // Color tint toggle with descriptive text
+            VStack(alignment: .leading, spacing: 8) {
+                Text("Color Filter")
+                    .font(.headline)
+                Text("Apply a color tint to the anime characters")
+                    .font(.caption)
+                    .foregroundColor(.secondary)
+                    
+                Toggle("Enable", isOn: $preferenceStorage.colorTint)
+                    .onChange(of: preferenceStorage.colorTint) { _ in
+                        handleValueChange(toggleName: "colorTint")
+                    }
+            }
+            
+            // Only show color picker when enabled
+            if preferenceStorage.colorTint {
+                HStack {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("Tint Color")
+                            .font(.headline)
+                        Text("Choose a color to apply")
+                            .font(.caption)
+                            .foregroundColor(.secondary)
+                    }
+                    
+                    Spacer()
+                    
+                    ColorPicker(
+                        "",
+                        selection: Binding(
+                            get: {
+                                Color(UIColor(hex: preferenceStorage.colorTintColor) ?? .systemPink)
+                            },
+                            set: { newColor in
+                                let uiColor = UIColor(newColor)
+                                preferenceStorage.colorTintColor = uiColor.hexString ?? "#F779C6"
+                                handleValueChange(toggleName: "colorTintColor")
+                            }
+                        ),
+                        supportsOpacity: false
+                    )
+                }
+                .padding(.vertical, 4)
+            }
+        }
+    }
+
     private func storeInitialValues() {
         initialValues["clockSize"] = preferenceStorage.clockSize
         initialValues["style"] = preferenceStorage.style
         initialValues["timeFormat"] = preferenceStorage.timeFormat
         initialValues["spacing"] = preferenceStorage.spacing
+        initialValues["colorTintColor"] = preferenceStorage.colorTintColor
     }
 
     @inline(__always) private func handleValueChange(toggleName: String) {
@@ -198,7 +252,7 @@ struct RootView: View {
         
         // Handle pickers differently than binary toggles
         switch toggleName {
-        case "clockSize", "style", "timeFormat", "spacing":
+        case "clockSize", "style", "timeFormat", "spacing", "colorTintColor":
             let currentValue = getValue(for: toggleName)
             let initialValue = initialValues[toggleName]
             
@@ -236,6 +290,10 @@ struct RootView: View {
             return preferenceStorage.timeFormat as AnyHashable
         case "spacing":
             return preferenceStorage.spacing as AnyHashable
+        case "colorTint":                                  // Add this case
+            return preferenceStorage.colorTint as AnyHashable
+        case "colorTintColor":
+            return preferenceStorage.colorTintColor as AnyHashable
         default:
             return nil
         }
@@ -270,7 +328,7 @@ struct RootView: View {
             let JIQWTJwafjahow18ugjaisgaio = JIQWTJwafjahow.compactMap { String(format: "%02x", $0) }.joined()
 
             // cjai1591akf = concat
-            let cjai1591akf = JIQWTJwafjahow18ugjaisgaio + "_TtC13PreferencesKit24_7AB92CD4F16E308D51Controller"
+            let cjai1591akf = JIQWTJwafjahow18ugjaisgaio + "_TtC17AniTimePreferences23_8F6E41BD79AC5D302EController"
 
             // jijgtajsfas = concatHash
             let jijgtajsfas = SHA256.hash(data: Data(cjai1591akf.utf8))
@@ -293,5 +351,41 @@ struct RootView: View {
         }
 
         return false
+    }
+}
+
+// Add at the bottom of the file
+extension UIColor {
+    convenience init?(hex: String) {
+        var hexSanitized = hex.trimmingCharacters(in: .whitespacesAndNewlines)
+        hexSanitized = hexSanitized.replacingOccurrences(of: "#", with: "")
+        
+        var rgb: UInt64 = 0
+        
+        guard Scanner(string: hexSanitized).scanHexInt64(&rgb) else {
+            return nil
+        }
+        
+        self.init(
+            red: CGFloat((rgb & 0xFF0000) >> 16) / 255.0,
+            green: CGFloat((rgb & 0x00FF00) >> 8) / 255.0,
+            blue: CGFloat(rgb & 0x0000FF) / 255.0,
+            alpha: 1.0
+        )
+    }
+    
+    var hexString: String? {
+        guard let components = cgColor.components, components.count >= 3 else {
+            return nil
+        }
+        
+        let r = Float(components[0])
+        let g = Float(components[1])
+        let b = Float(components[2])
+        
+        return String(format: "#%02lX%02lX%02lX", 
+                     lroundf(r * 255), 
+                     lroundf(g * 255), 
+                     lroundf(b * 255))
     }
 }
