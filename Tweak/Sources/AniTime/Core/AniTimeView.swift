@@ -146,74 +146,60 @@ class AniTimeView: UIView {
         let contentWidth = frame.width * scaleFactor
         let contentHeight = frame.height * scaleFactor
         
-        let spacingFactor: CGFloat = settings.spacing.spacingFactor
-
-        let colonNegativeOverlap: CGFloat = -3.0
-        
         let verticalPadding: CGFloat = 4.0
         let adjustedHeight = contentHeight - (verticalPadding * 2)
-        
-        let colonCount = timeString.filter { $0 == ":" }.count
-        let digitCount = timeString.count - colonCount
-        
-        let totalUnits = CGFloat(digitCount) + CGFloat(colonCount) * colonWidthRatio
+        let spacing: CGFloat = 6.0 // Or use your spacingFactor logic
 
-        let digitWidth = (contentWidth / totalUnits) * spacingFactor
-        let colonWidth = digitWidth * colonWidthRatio
-        
-        var actualTotalWidth: CGFloat = 0
-        for (i, char) in timeString.enumerated() {
-            if char == ":" {
-                actualTotalWidth += colonWidth
-                if i < timeString.count - 1 {
-                    actualTotalWidth += colonNegativeOverlap
-                }
-            } else if i > 0 && timeString[timeString.index(timeString.startIndex, offsetBy: i-1)] == ":" {
-                actualTotalWidth += digitWidth + colonNegativeOverlap
+        // 1. Prepare images and measure aspect ratios
+        var imageWidths: [CGFloat] = []
+        var images: [UIImage?] = []
+
+        for char in timeString {
+            let fileName = (char == ":") ? "colon.gif" : "\(char).gif"
+            let image = (style == "animated")
+                ? GIFCache.shared.images[fileName]?.first // first frame for GIFs
+                : GIFCache.shared.staticImages[fileName]
+            images.append(image)
+
+            let aspectRatio: CGFloat
+            if let img = image, img.size.height > 0 {
+                aspectRatio = img.size.width / img.size.height
             } else {
-                actualTotalWidth += digitWidth
+                aspectRatio = 0.7 // fallback if missing or broken
             }
+            imageWidths.append(adjustedHeight * aspectRatio)
         }
-        
-        // Create the container view
+
+        // 2. Calculate total row width (including spacing between digits)
+        let totalWidth = imageWidths.reduce(0, +) + CGFloat(images.count - 1) * spacing
+
+        // 3. Create the container view
         containerView = UIView(frame: CGRect(
-            x: (frame.width - actualTotalWidth) / 2,
+            x: (frame.width - totalWidth) / 2,
             y: (frame.height - contentHeight) / 2,
-            width: actualTotalWidth,
+            width: totalWidth,
             height: contentHeight
         ))
         containerView?.backgroundColor = .clear
         addSubview(containerView!)
-        
-        // Create image views for each character
+
+        // 4. Layout each digit/colon with native aspect ratio
         var xOffset: CGFloat = 0
-        var previousWasColon = false
-        
-        for char in timeString {
-            let width = (char == ":") ? colonWidth : digitWidth
-            
-            // Apply negative spacing for colons and characters after colons
-            if previousWasColon || char == ":" {
-                xOffset += colonNegativeOverlap
-            }
-            
-            // Apply increased vertical padding
+        for (i, char) in timeString.enumerated() {
+            let width = imageWidths[i]
             let imageView = UIImageView(frame: CGRect(
                 x: xOffset,
                 y: verticalPadding,
                 width: width,
                 height: adjustedHeight
             ))
-            
             imageView.contentMode = .scaleAspectFit
             containerView?.addSubview(imageView)
             imageViews.append(imageView)
-            
-            // Set image immediately
+
             updateImageView(at: imageViews.count - 1, with: char)
-            
-            xOffset += width
-            previousWasColon = (char == ":")
+
+            xOffset += width + spacing
         }
     }
     
@@ -243,7 +229,6 @@ class AniTimeView: UIView {
                     imageViews[index].animationImages = gifImages
                 }
 
-                //imageViews[index].animationImages = gifImages
                 imageViews[index].animationDuration = 1.0
                 imageViews[index].startAnimating()
                 currentDigits[index] = char
